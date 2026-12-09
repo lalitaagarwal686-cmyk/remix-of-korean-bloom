@@ -260,31 +260,10 @@ export const lessonSteps = [
   { id: "done", label: "Complete" },
 ] as const;
 
-export const testimonials = [
-  {
-    name: "Ananya Iyer",
-    role: "TOPIK II Level 4 · Bengaluru",
-    quote:
-      "The Hindi-and-English explanations made particles finally click. I cleared Level 4 in seven months studying 40 minutes a day on my phone.",
-  },
-  {
-    name: "Rohit Menon",
-    role: "Engineer at a Korean auto supplier · Chennai",
-    quote:
-      "Speaking drills with instant pronunciation feedback were the difference. I now run standups partly in Korean.",
-  },
-  {
-    name: "Simran Kaur",
-    role: "Exchange student · Seoul",
-    quote:
-      "I started from zero Hangul. The streak system kept me honest, and the mock tests matched the real exam pacing.",
-  },
-];
-
 export const faqs = [
   {
     q: "I know zero Korean. Where do I start?",
-    a: "Start with Hangul Foundations. You will read your first Korean words in about 90 minutes and finish the alphabet in two weeks at 20 minutes a day.",
+    a: "Start with Hangul Foundations and work through the Korean alphabet at your own pace.",
   },
   {
     q: "Do you explain things in Hindi as well as English?",
@@ -296,7 +275,7 @@ export const faqs = [
   },
   {
     q: "How much time do I need each day?",
-    a: "Twenty focused minutes is enough to keep a streak. The daily plan adapts to the time you have available.",
+    a: "Choose a study routine that fits your schedule. Regular practice can help you build a lasting habit.",
   },
   {
     q: "Does it work well on a phone?",
@@ -333,13 +312,6 @@ export const learningPath = [
     korean: "실전 적용",
     body: "AI role-plays, writing feedback and mock exams turn recognition into production you can rely on.",
   },
-];
-
-export const stats = [
-  { value: "38,000+", label: "learners across India" },
-  { value: "92%", label: "pass rate on first TOPIK attempt" },
-  { value: "4.9/5", label: "average lesson rating" },
-  { value: "20 min", label: "average daily session" },
 ];
 
 export const progressData = {

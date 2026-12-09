@@ -8,7 +8,6 @@ import {
   Mic,
   PenLine,
   Sparkles,
-  Star,
   Volume2,
 } from "lucide-react";
 import heroImage from "@/assets/hero-korean.jpg";
@@ -30,8 +29,6 @@ import {
   grammarPoints,
   hangulLetters,
   learningPath,
-  stats,
-  testimonials,
   words,
 } from "@/lib/content";
 
@@ -64,7 +61,6 @@ function Home() {
   return (
     <>
       <Hero />
-      <TrustBar />
       <PathSection />
       <LevelsSection />
       <HangulSection />
@@ -75,7 +71,6 @@ function Home() {
       <AiSection />
       <DashboardPreview />
       <ProcessSection />
-      <TestimonialSection />
       <FaqSection />
       <FinalCta />
     </>
@@ -91,12 +86,11 @@ function Hero() {
             <span className="font-kr">한국어</span> · Built for Indian learners
           </Badge>
           <h1 className="mt-5 text-4xl leading-[1.08] font-semibold text-balance sm:text-5xl lg:text-6xl">
-            Read Hangul this week. <span className="text-gradient">Speak Korean</span> this year.
+            Start with Hangul. <span className="text-gradient">Build confidence</span> speaking Korean.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             A calm, structured path from your first letter to TOPIK II — with English and Hindi
-            explanations, daily 20-minute sessions and pronunciation feedback that actually
-            corrects you.
+            explanations, flexible study sessions and pronunciation feedback.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="min-h-12">
@@ -111,15 +105,6 @@ function Hero() {
               <Link to="/courses">Explore Courses</Link>
             </Button>
           </div>
-          <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="min-w-0">
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="text-xl font-semibold">{s.value}</dd>
-                <p className="text-xs leading-snug text-muted-foreground">{s.label}</p>
-              </div>
-            ))}
-          </dl>
         </Reveal>
 
         <Reveal delay={120} className="relative">
@@ -151,28 +136,6 @@ function Hero() {
   );
 }
 
-function TrustBar() {
-  return (
-    <Section className="py-10 sm:py-12" tone="muted">
-      <Reveal className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center">
-        <p className="text-sm font-medium text-muted-foreground">
-          Trusted by learners preparing for
-        </p>
-        {["TOPIK I & II", "KIIP levels", "Korean workplaces in India", "University exchange"].map(
-          (item) => (
-            <span key={item} className="text-sm font-semibold">
-              {item}
-            </span>
-          ),
-        )}
-        <span className="inline-flex items-center gap-1 text-sm font-semibold">
-          <Star className="size-4 fill-gold text-gold" aria-hidden="true" /> 4.9 average rating
-        </span>
-      </Reveal>
-    </Section>
-  );
-}
-
 function PathSection() {
   return (
     <Section id="path">
@@ -180,7 +143,7 @@ function PathSection() {
         eyebrow="Learning path"
         korean="학습 경로"
         title="One clear road, from first letter to fluent conversation"
-        description="Every learner follows the same proven spine — placement, daily practice, spaced review, then real usage."
+        description="Use a guided sequence that moves from placement and daily practice to review and real usage."
       />
       <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {learningPath.map((item, i) => (
@@ -415,7 +378,7 @@ function AiSection() {
       />
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { icon: Brain, t: "Adaptive difficulty", b: "Sentences scale with your last 20 answers." },
+          { icon: Brain, t: "Adaptive difficulty", b: "Practice at a level suited to your learning goals." },
           { icon: Mic, t: "Pronunciation score", b: "Per-syllable feedback with a replay model." },
           { icon: Sparkles, t: "Instant corrections", b: "Why it was wrong, not just that it was." },
           { icon: BookOpen, t: "Saved mistakes", b: "Errors return automatically in tomorrow's review." },
@@ -457,7 +420,7 @@ function DashboardPreview() {
 function ProcessSection() {
   const steps = [
     { t: "Diagnose", b: "Six-minute placement test finds your true starting level." },
-    { t: "Plan", b: "A daily 20-minute plan is generated around your target date." },
+    { t: "Plan", b: "Choose a study routine that fits your available time." },
     { t: "Practice", b: "Lessons, drills and AI role-play stack into short sessions." },
     { t: "Prove", b: "Monthly checkpoints and mock exams confirm real progress." },
   ];
@@ -479,34 +442,6 @@ function ProcessSection() {
           </Reveal>
         ))}
       </ol>
-    </Section>
-  );
-}
-
-function TestimonialSection() {
-  return (
-    <Section>
-      <SectionHeading
-        eyebrow="Learner stories"
-        korean="후기"
-        title="Results from people who started exactly where you are"
-      />
-      <div className="mt-12 grid gap-5 lg:grid-cols-3">
-        {testimonials.map((t, i) => (
-          <Reveal key={t.name} delay={i * 80} className="surface-card hover-lift p-6">
-            <div className="flex gap-1" aria-label="Rated 5 out of 5">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <Star key={idx} className="size-4 fill-gold text-gold" aria-hidden="true" />
-              ))}
-            </div>
-            <blockquote className="mt-4 text-sm leading-relaxed">“{t.quote}”</blockquote>
-            <footer className="mt-4">
-              <p className="text-sm font-semibold">{t.name}</p>
-              <p className="text-xs text-muted-foreground">{t.role}</p>
-            </footer>
-          </Reveal>
-        ))}
-      </div>
     </Section>
   );
 }
