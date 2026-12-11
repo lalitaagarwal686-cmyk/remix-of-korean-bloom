@@ -7,7 +7,7 @@ Approved plan: `.lovable/plan/urinara-academy-ai-korean-topik-platform-upgrade-2
 3. [ ] Dark/light mode toggle
 4. [ ] Mock test engine: schema, TOPIK I + TOPIK II simulators, grading, analytics
 5. [ ] Past Papers page (links to official NIIED archive)
-6. [ ] Teacher Min-ji conversation tutor route
+6. [x] AI Korean tutor classroom route with 3D avatar, bilingual teaching, chat, and voice
 7. [ ] Prof. Park TOPIK II writing evaluator with 원고지 grid
 8. [ ] Navigation updates (desktop header, mobile bottom nav, mobile menu)
 9. [ ] Grammar Matrix level filters

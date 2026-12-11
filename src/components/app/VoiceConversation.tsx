@@ -10,6 +10,7 @@ import {
   Send,
   Square,
   Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +34,8 @@ type Msg = {
   role: "tutor" | "user";
   ko: string;
   en?: string;
+  hintEn?: string;
+  hintHi?: string;
   romanization?: string;
   breakdown?: TutorTurn["breakdown"];
 };
@@ -70,18 +73,39 @@ export function VoiceConversation({
   const [hintLevel, setHintLevel] = useState(0);
   const [hints, setHints] = useState<{ ko: string; en: string; hi: string }>({ ko: "", en: "", hi: "" });
   const [showTranslation, setShowTranslation] = useState(true);
+  const [explanationLanguage, setExplanationLanguage] = useState<"en" | "hi">("en");
+  const [teacherVoice, setTeacherVoice] = useState(true);
   const [typed, setTyped] = useState("");
   const [rescue, setRescue] = useState("");
   const [result, setResult] = useState<PronunciationResult | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [ended, setEnded] = useState(false);
 
-  const { speak, cancel, speaking } = useTutorVoice();
+  const { speak, speakSequence, cancel, speaking } = useTutorVoice();
   const stt = useSpeechRecognition();
   const { bars, level, denied } = useMicLevel(stt.listening);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const lastTutor = [...messages].reverse().find((m) => m.role === "tutor");
+
+  const speakTutor = useCallback(
+    (turn: Pick<TutorTurn, "contentKo" | "contentEn" | "hintEn" | "hintHi">) => {
+      if (!teacherVoice) return;
+      const language = explanationLanguage === "hi" ? "hi-IN" : "en-IN";
+      const explanation =
+        explanationLanguage === "hi"
+          ? turn.hintHi
+          : [turn.contentEn, turn.hintEn].filter(Boolean).join(". ");
+      speakSequence(
+        [
+          { text: turn.contentKo, language: "ko-KR" },
+          ...(explanation ? [{ text: explanation, language }] : []),
+        ],
+        speed,
+      );
+    },
+    [teacherVoice, explanationLanguage, speakSequence, speed],
+  );
 
   useEffect(() => {
     if (!sessionId || ended) return;
@@ -125,11 +149,13 @@ export function VoiceConversation({
             role: "tutor",
             ko: res.opening.contentKo,
             en: res.opening.contentEn,
+            hintEn: res.opening.hintEn,
+            hintHi: res.opening.hintHi,
             romanization: res.opening.romanization,
             breakdown: res.opening.breakdown,
           },
         ]);
-        speak(res.opening.contentKo, speed);
+        speakTutor(res.opening);
       }
     } catch (error) {
       console.error(error);
@@ -137,7 +163,7 @@ export function VoiceConversation({
     } finally {
       setBusy(false);
     }
-  }, [start, kind, scenarioId, lessonId, tutorId, topic, speed, speak]);
+  }, [start, kind, scenarioId, lessonId, tutorId, topic, speed, speakTutor]);
 
   const submit = useCallback(
     async (text: string) => {
@@ -171,11 +197,13 @@ export function VoiceConversation({
             role: "tutor",
             ko: reply.contentKo,
             en: reply.contentEn,
+            hintEn: reply.hintEn,
+            hintHi: reply.hintHi,
             romanization: reply.romanization,
             breakdown: reply.breakdown,
           },
         ]);
-        speak(reply.contentKo, speed);
+        speakTutor(reply);
         if (scored.overall >= 85) {
           setState("celebrating");
           setTimeout(() => setState("idle"), 2200);
@@ -187,7 +215,7 @@ export function VoiceConversation({
         setBusy(false);
       }
     },
-    [sessionId, lastTutor, turn, analyze, lessonId, kind, speak, speed, stt],
+    [sessionId, lastTutor, turn, analyze, lessonId, kind, speakTutor, speed, stt],
   );
 
   const toggleMic = useCallback(() => {
@@ -247,6 +275,84 @@ export function VoiceConversation({
     <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
       <div className="space-y-4">
         <RealisticAITutor persona={tutor} state={state} amplitude={level} />
+
+        <section className="surface-card p-4" aria-label="Korean teaching board">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold">Teaching board</h2>
+              <p className="font-kr text-xs text-muted-foreground">오늘의 칠판</p>
+            </div>
+            <div className="flex items-center gap-1" role="group" aria-label="Explanation language">
+              <Button
+                type="button"
+                size="sm"
+                variant={explanationLanguage === "en" ? "secondary" : "ghost"}
+                aria-pressed={explanationLanguage === "en"}
+                onClick={() => setExplanationLanguage("en")}
+              >
+                English
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={explanationLanguage === "hi" ? "secondary" : "ghost"}
+                aria-pressed={explanationLanguage === "hi"}
+                onClick={() => setExplanationLanguage("hi")}
+              >
+                हिंदी
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                aria-label={teacherVoice ? "Turn tutor voice off" : "Turn tutor voice on"}
+                title={teacherVoice ? "Tutor voice on" : "Tutor voice off"}
+                onClick={() => {
+                  if (teacherVoice) cancel();
+                  setTeacherVoice((enabled) => !enabled);
+                }}
+              >
+                {teacherVoice ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              </Button>
+            </div>
+          </div>
+
+          {lastTutor ? (
+            <div className="mt-4 rounded-lg border border-border bg-background/70 p-3">
+              <p className="font-kr text-xl font-semibold leading-relaxed">{lastTutor.ko}</p>
+              {lastTutor.romanization ? (
+                <p className="mt-1 text-xs text-muted-foreground">{lastTutor.romanization}</p>
+              ) : null}
+              <p className="mt-3 text-xs font-semibold uppercase text-muted-foreground">
+                {explanationLanguage === "hi" ? "हिंदी में समझें" : "Meaning and usage"}
+              </p>
+              {explanationLanguage === "hi" ? (
+                <p className="mt-1 text-sm leading-relaxed">{lastTutor.hintHi || "शब्दों के अर्थ नीचे दिए गए हैं।"}</p>
+              ) : (
+                <>
+                  {showTranslation && lastTutor.en ? <p className="mt-1 text-sm leading-relaxed">{lastTutor.en}</p> : null}
+                  {lastTutor.hintEn ? <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{lastTutor.hintEn}</p> : null}
+                </>
+              )}
+              {lastTutor.breakdown?.length ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {lastTutor.breakdown.map((token, index) => (
+                    <span key={`${token.ko}-${index}`} className="rounded-md bg-secondary px-2 py-1 text-xs">
+                      <span className="font-kr font-semibold">{token.ko}</span>
+                      <span className="ml-1 text-muted-foreground">
+                        {explanationLanguage === "hi" ? token.hindi : token.meaning}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="mt-4 grid min-h-32 place-items-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground">
+              <p>Start class to see each Korean phrase, pronunciation, and meaning here.<br />कक्षा शुरू करें, फिर हर वाक्य यहाँ दिखेगा।</p>
+            </div>
+          )}
+        </section>
 
         <div className="surface-card p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -355,10 +461,15 @@ export function VoiceConversation({
                 </p>
               ) : null}
               {m.role === "tutor" ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {explanationLanguage === "hi" ? m.hintHi : m.hintEn}
+                </p>
+              ) : null}
+              {m.role === "tutor" ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => speak(m.ko, speed)}
+                    onClick={() => speakTutor(m)}
                     className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-[11px] font-medium"
                   >
                     <Volume2 className="size-3" /> Replay
@@ -453,7 +564,7 @@ export function VoiceConversation({
                 variant="outline"
                 size="icon"
                 aria-label="Repeat tutor line"
-                onClick={() => lastTutor && speak(lastTutor.ko, speed)}
+                onClick={() => lastTutor && speakTutor(lastTutor)}
               >
                 <RotateCcw className="size-4" />
               </Button>

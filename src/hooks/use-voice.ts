@@ -128,17 +128,34 @@ export function useMicLevel(active: boolean) {
 export function useTutorVoice() {
   const [speaking, setSpeaking] = useState(false);
 
-  const speak = useCallback((text: string, speed = "normal") => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
+  const speakSequence = useCallback(
+    (parts: { text: string; language?: string }[], speed = "normal") => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const phrases = parts.filter((part) => part.text.trim());
+      if (!phrases.length) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR";
-    u.rate = rateFor(speed);
-    u.onstart = () => setSpeaking(true);
-    u.onend = () => setSpeaking(false);
-    u.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(u);
-  }, []);
+      setSpeaking(false);
+      phrases.forEach((part, index) => {
+        const utterance = new SpeechSynthesisUtterance(part.text);
+        utterance.lang = part.language ?? "ko-KR";
+        utterance.rate = rateFor(speed);
+        utterance.onstart = () => setSpeaking(true);
+        if (index === phrases.length - 1) {
+          utterance.onend = () => setSpeaking(false);
+          utterance.onerror = () => setSpeaking(false);
+        }
+        window.speechSynthesis.speak(utterance);
+      });
+    },
+    [],
+  );
+
+  const speak = useCallback(
+    (text: string, speed = "normal", language = "ko-KR") => {
+      speakSequence([{ text, language }], speed);
+    },
+    [speakSequence],
+  );
 
   const cancel = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -147,5 +164,5 @@ export function useTutorVoice() {
     setSpeaking(false);
   }, []);
 
-  return { speak, cancel, speaking };
+  return { speak, speakSequence, cancel, speaking };
 }

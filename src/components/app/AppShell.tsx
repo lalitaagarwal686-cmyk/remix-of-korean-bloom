@@ -29,7 +29,7 @@ export const appNav = [
   { to: "/app/learn", label: "Learn", icon: GraduationCap },
   { to: "/app/speak", label: "Speak", icon: Mic },
   { to: "/app/scenarios", label: "Scenarios", icon: MessagesSquare },
-  { to: "/app/freetalk", label: "Free talk", icon: Sparkles },
+  { to: "/app/freetalk", label: "AI Tutor", icon: Sparkles },
   { to: "/app/shadowing", label: "Shadowing", icon: Repeat2 },
   { to: "/app/vocabulary", label: "Vocabulary", icon: BookMarked },
   { to: "/app/grammar", label: "Grammar", icon: Type },
@@ -44,7 +44,7 @@ export const appNav = [
 const mobileNav = [
   { to: "/app/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/app/learn", label: "Learn", icon: GraduationCap },
-  { to: "/app/speak", label: "Speak", icon: Mic },
+  { to: "/app/freetalk", label: "AI Tutor", icon: Mic },
   { to: "/app/vocabulary", label: "Words", icon: BookMarked },
   { to: "/app/progress", label: "Progress", icon: Trophy },
 ] as const;
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ul className="grid grid-cols-5 items-end">
           {mobileNav.map((tab) => {
             const active = pathname === tab.to;
-            const primary = tab.to === "/app/speak";
+            const primary = tab.to === "/app/freetalk";
             return (
               <li key={tab.to} className="flex justify-center">
                 <Link

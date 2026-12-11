@@ -1,15 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { VoiceConversation } from "@/components/app/VoiceConversation";
 import { PageHeader } from "@/components/app/AppShell";
+import { useActiveTutor } from "@/lib/use-tutor";
 
 export const Route = createFileRoute("/app/freetalk")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Free talk — Urinara Academy" },
-      { name: "description", content: "Free talk in Urinara Academy, the speaking-first AI Korean tutor for Indian learners." },
-      { property: "og:title", content: "Free talk — Urinara Academy" },
-      { property: "og:description", content: "Free talk in Urinara Academy, the speaking-first AI Korean tutor." },
+      { title: "AI Korean Tutor Classroom — Urinara Academy" },
+      { name: "description", content: "Practise Korean with an animated 3D tutor, voice conversation, and explanations in Hindi or English." },
+      { property: "og:title", content: "AI Korean Tutor Classroom — Urinara Academy" },
+      { property: "og:description", content: "Speak Korean with your animated tutor and learn each phrase in Hindi or English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -18,12 +20,18 @@ export const Route = createFileRoute("/app/freetalk")({
 });
 
 function Page() {
+  const { tutorId, persona } = useActiveTutor();
+
   return (
     <>
-      <PageHeader title="Free talk" korean="자유대화" description="This area is being wired to your live learning data." />
-      <div className="surface-card p-6 text-sm text-muted-foreground">
-        Coming up next: full Free talk experience connected to your Urinara Academy account.
-      </div>
+      <PageHeader title="AI Korean Tutor" korean="AI 한국어 교실" description="Speak Korean with your tutor. Switch explanations between Hindi and English." />
+      <VoiceConversation
+        kind="free_talk"
+        tutorId={tutorId}
+        tutor={persona}
+        topic="Everyday Korean and TOPIK practice"
+        title="Korean conversation class"
+      />
     </>
   );
 }
