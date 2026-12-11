@@ -89,16 +89,23 @@ export function VoiceConversation({
   const lastTutor = [...messages].reverse().find((m) => m.role === "tutor");
 
   const speakTutor = useCallback(
-    (turn: Pick<TutorTurn, "contentKo" | "contentEn" | "hintEn" | "hintHi">) => {
+    (turn: {
+      contentKo?: string;
+      contentEn?: string;
+      ko?: string;
+      en?: string;
+      hintEn?: string;
+      hintHi?: string;
+    }) => {
       if (!teacherVoice) return;
       const language = explanationLanguage === "hi" ? "hi-IN" : "en-IN";
       const explanation =
         explanationLanguage === "hi"
-          ? turn.hintHi
-          : [turn.contentEn, turn.hintEn].filter(Boolean).join(". ");
+          ? turn.hintHi ?? ""
+          : [turn.contentEn ?? turn.en ?? "", turn.hintEn ?? ""].filter(Boolean).join(". ");
       speakSequence(
         [
-          { text: turn.contentKo, language: "ko-KR" },
+          { text: turn.contentKo ?? turn.ko ?? "", language: "ko-KR" },
           ...(explanation ? [{ text: explanation, language }] : []),
         ],
         speed,

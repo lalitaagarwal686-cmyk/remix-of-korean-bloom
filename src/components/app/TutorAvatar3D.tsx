@@ -43,7 +43,11 @@ export default function TutorAvatar3D({ state, amplitude }: { state: TutorState;
       context.fillStyle = source;
       context.fillRect(0, 0, 1, 1);
       const pixel = context.getImageData(0, 0, 1, 1).data;
-      return new THREE.Color().setRGB(pixel[0] / 255, pixel[1] / 255, pixel[2] / 255);
+      return new THREE.Color().setRGB(
+        (pixel[0] ?? 0) / 255,
+        (pixel[1] ?? 0) / 255,
+        (pixel[2] ?? 0) / 255,
+      );
     };
 
     const colorFromMix = (expression: string) => {
@@ -53,7 +57,11 @@ export default function TutorAvatar3D({ state, amplitude }: { state: TutorState;
       context.fillStyle = expression;
       context.fillRect(0, 0, 1, 1);
       const pixel = context.getImageData(0, 0, 1, 1).data;
-      return new THREE.Color().setRGB(pixel[0] / 255, pixel[1] / 255, pixel[2] / 255);
+      return new THREE.Color().setRGB(
+        (pixel[0] ?? 0) / 255,
+        (pixel[1] ?? 0) / 255,
+        (pixel[2] ?? 0) / 255,
+      );
     };
 
     const material = (color: THREE.Color, roughness = 0.68) =>
