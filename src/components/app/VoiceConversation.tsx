@@ -75,6 +75,7 @@ export function VoiceConversation({
   const [showTranslation, setShowTranslation] = useState(true);
   const [explanationLanguage, setExplanationLanguage] = useState<"en" | "hi">("en");
   const [teacherVoice, setTeacherVoice] = useState(true);
+  const [handsFree, setHandsFree] = useState(true);
   const [typed, setTyped] = useState("");
   const [rescue, setRescue] = useState("");
   const [result, setResult] = useState<PronunciationResult | null>(null);
@@ -236,6 +237,32 @@ export function VoiceConversation({
     stt.start();
   }, [stt, submit, cancel]);
 
+  // Hands-free: start listening when the tutor finishes speaking, and send
+  // the answer after a short pause. Refs keep the timers stable between renders.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const sttRef = useRef(stt);
+  sttRef.current = stt;
+  const wasSpeaking = useRef(false);
+
+  useEffect(() => {
+    const finished = wasSpeaking.current && !speaking;
+    wasSpeaking.current = speaking;
+    if (finished && handsFree && sessionId && !ended && !busy && !sttRef.current.listening && !denied) {
+      sttRef.current.start();
+    }
+  }, [speaking, handsFree, sessionId, ended, busy, denied]);
+
+  useEffect(() => {
+    if (!handsFree || !stt.listening || !stt.transcript.trim()) return;
+    const timer = setTimeout(() => {
+      const text = sttRef.current.transcript.trim();
+      sttRef.current.stop();
+      if (text) void submitRef.current(text);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [handsFree, stt.listening, stt.transcript]);
+
   const end = useCallback(async () => {
     if (!sessionId) return;
     setBusy(true);
@@ -388,6 +415,18 @@ export function VoiceConversation({
               type="checkbox"
               checked={showTranslation}
               onChange={(e) => setShowTranslation(e.target.checked)}
+              className="size-4 accent-[var(--primary)]"
+            />
+          </label>
+          <label className="mt-3 flex items-center justify-between text-xs font-medium">
+            Hands-free: listen after the tutor speaks
+            <input
+              type="checkbox"
+              checked={handsFree}
+              onChange={(e) => {
+                setHandsFree(e.target.checked);
+                if (!e.target.checked && stt.listening) stt.stop();
+              }}
               className="size-4 accent-[var(--primary)]"
             />
           </label>
