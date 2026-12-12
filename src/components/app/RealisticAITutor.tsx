@@ -1,17 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { ChibiTeacher } from "@/components/app/ChibiTeacher";
 import { cn } from "@/lib/utils";
 import type { TutorState } from "@/lib/ai/types";
 
 /**
- * Reusable tutor stage.
- *
- * Production intent: a photoreal Korean teacher with blinking, gaze, lip-sync,
- * expressions and gestures streamed from an avatar provider. The provider is
- * isolated behind `streamUrl` — when a real provider is connected the stage
- * renders its live stream and nothing else in the app changes. Until then we
- * render an ORIGINAL animated stage (clearly labelled a demo avatar) that is
- * driven by the same state machine the real avatar will consume.
+ * Reusable tutor stage. When a live avatar provider is connected, pass its
+ * `streamUrl` and the stage plays that video. Otherwise it shows an ORIGINAL
+ * animated chibi teacher driven by the same state machine.
  */
 export type TutorPersona = {
   name: string;
@@ -28,8 +24,6 @@ const STATE_COPY: Record<TutorState, string> = {
   speaking: "Speaking",
   celebrating: "Nice work!",
 };
-
-const TutorAvatar3D = lazy(() => import("./TutorAvatar3D"));
 
 export function RealisticAITutor({
   persona,
@@ -49,9 +43,6 @@ export function RealisticAITutor({
 }) {
   const [blink, setBlink] = useState(false);
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => setHydrated(true), []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -73,6 +64,11 @@ export function RealisticAITutor({
     return () => clearInterval(id);
   }, []);
 
+  const accent = persona.accentColor || "var(--primary)";
+  const mouthOpen =
+    state === "speaking" ? 4 + amplitude * 16 : state === "celebrating" ? 8 : 2.5;
+  const mouthWidth = state === "speaking" ? 26 - amplitude * 6 : 24;
+
   if (streamUrl) {
     return (
       <div className={cn("relative overflow-hidden rounded-3xl bg-black", className)}>
@@ -84,45 +80,81 @@ export function RealisticAITutor({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl border border-border/70 bg-secondary/40 text-center shadow-soft",
+        "relative overflow-hidden rounded-3xl border border-border/60 p-5 text-center shadow-lg",
         className,
       )}
+      style={{
+        background: `radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, ${accent} 22%, transparent), transparent 70%), hsl(var(--card))`,
+      }}
       aria-label={`AI tutor ${persona.name}, ${STATE_COPY[state]}`}
-      role="group"
+      role="img"
     >
-      <div className={cn("relative aspect-[4/3] min-h-56 overflow-hidden", compact && "min-h-48")}>
-        {hydrated ? (
-          <Suspense fallback={<div className="size-full animate-pulse bg-secondary/60" />}>
-            <TutorAvatar3D state={state} amplitude={amplitude} />
-          </Suspense>
-        ) : null}
-        <span className="absolute left-3 top-3 rounded-full bg-background/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Animated 3D tutor
-        </span>
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-background/95 to-transparent px-4 pb-3 pt-10 text-left">
-          <div className="min-w-0">
-            <p className="truncate font-display text-base font-semibold">
-              {persona.name}
-              {persona.koreanName ? <span className="ml-2 font-kr text-sm text-muted-foreground">{persona.koreanName}</span> : null}
-            </p>
-            <p className="text-xs capitalize text-muted-foreground">
-              {(persona.personality ?? "friendly teacher").replace(/_/g, " ")}
-            </p>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-medium">
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                state === "listening" && "bg-accent animate-pulse",
-                state === "thinking" && "bg-gold animate-pulse",
-                state === "speaking" && "bg-success",
-                state === "idle" && "bg-muted-foreground/50",
-                state === "celebrating" && "bg-primary",
-              )}
-            />
-            {STATE_COPY[state]}
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25">
+        {["가", "나", "다", "한", "글"].map((ch, i) => (
+          <span
+            key={ch}
+            className="absolute font-kr text-2xl animate-float-slow"
+            style={{
+              left: `${8 + i * 19}%`,
+              top: `${12 + ((i * 27) % 60)}%`,
+              animationDelay: `${i * 0.7}s`,
+            }}
+          >
+            {ch}
           </span>
-        </div>
+        ))}
+      </div>
+
+      <div className="relative mx-auto" style={{ width: compact ? 130 : 190 }}>
+        <div
+          className={cn(
+            "absolute inset-0 rounded-full blur-xl transition-opacity",
+            state === "listening" ? "opacity-70 animate-pulse" : "opacity-30",
+          )}
+          style={{ background: accent }}
+          aria-hidden
+        />
+        <ChibiTeacher
+          state={state}
+          blink={blink}
+          gaze={gaze}
+          mouthOpen={mouthOpen}
+          mouthWidth={mouthWidth}
+          accent={accent}
+          className={cn(
+            "relative transition-transform duration-700",
+            state === "speaking" && "animate-breathe",
+            state === "celebrating" && "-rotate-2",
+          )}
+        />
+      </div>
+
+      <div className="relative mt-3">
+        <p className="font-display text-lg font-semibold">
+          {persona.name}
+          {persona.koreanName ? (
+            <span className="ml-2 font-kr text-sm text-muted-foreground">{persona.koreanName}</span>
+          ) : null}
+        </p>
+        <p className="text-xs capitalize text-muted-foreground">
+          {(persona.personality ?? "friendly teacher").replace(/_/g, " ")}
+        </p>
+        <span className="mt-2 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium">
+          <span
+            className={cn(
+              "size-2 rounded-full",
+              state === "listening" && "bg-rose-500 animate-pulse",
+              state === "thinking" && "bg-amber-500 animate-pulse",
+              state === "speaking" && "bg-emerald-500",
+              state === "idle" && "bg-muted-foreground/50",
+              state === "celebrating" && "bg-fuchsia-500",
+            )}
+          />
+          {STATE_COPY[state]}
+        </span>
+        <p className="mt-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+          Animated AI teacher
+        </p>
       </div>
     </div>
   );
