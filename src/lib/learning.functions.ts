@@ -36,7 +36,7 @@ export const sendTurn = createServerFn({ method: "POST" })
     z
       .object({
         sessionId: z.string().uuid(),
-        userText: z.string().max(600).default(""),
+        userText: z.string().trim().min(1).max(600),
       })
       .parse(input),
   )
@@ -53,7 +53,7 @@ export const analyzeAttempt = createServerFn({ method: "POST" })
         sessionId: z.string().uuid().nullish(),
         lessonId: z.string().uuid().nullish(),
         targetText: z.string().min(1).max(400),
-        transcript: z.string().max(600).default(""),
+        transcript: z.string().trim().min(1).max(600),
         mode: z.enum(["repeat", "free", "shadowing"]).default("repeat"),
       })
       .parse(input),
@@ -73,7 +73,12 @@ export const emergencyHelp = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error } = await context.supabase.rpc("consume_ai_request", {
+      p_operation: "translate",
+    });
+    if (error) throw new Error("Could not verify translation request limit");
+    if (!allowed) throw new Error("Translation limit reached. Please wait a minute.");
     const { translateIntent } = await import("./ai.server");
     return translateIntent(data.intent, data.speechSpeed);
   });

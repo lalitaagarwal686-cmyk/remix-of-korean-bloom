@@ -1243,10 +1243,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      consume_ai_conversation: {
+      consume_daily_ai_conversation: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      consume_ai_request: {
         Args: {
-          p_daily_limit: number
-          p_usage_date: string
+          p_operation: string
         }
         Returns: boolean
       }

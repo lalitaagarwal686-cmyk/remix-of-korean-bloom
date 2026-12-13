@@ -126,7 +126,7 @@ export async function analyzePronunciation(
     const { text } = await generateText({
       model: gateway(TUTOR_MODEL),
       system:
-        "You evaluate a Korean learner's spoken sentence from its transcript. Score 0-100 for pronunciation, grammar, vocabulary, fluency, naturalness, confidence and overall. " +
+        "You evaluate only the text transcript of a Korean learner. You do not receive audio and must not claim to hear pronunciation, accent, timing, vocal fluency or confidence. Estimate text-based grammar, vocabulary and sentence naturalness; label pronunciation and confidence as transcript-only rough proxies, never as acoustic measurements. Score 0-100 and be conservative. " +
         'Reply with strict JSON only: {"pronunciation":0,"grammar":0,"vocabulary":0,"fluency":0,"naturalness":0,"confidence":0,"overall":0,"problemTokens":[{"token":"","score":0,"tip":""}],"correctionKo":"","coachingNote":""}',
       prompt: `Target sentence: ${target}\nLearner transcript: ${transcript}`,
     });
@@ -182,11 +182,12 @@ export async function awardProgress(
   input: { xp?: number; coins?: number; minutes?: number; lessons?: number; words?: number; attempts?: number },
 ) {
   const today = new Date().toISOString().slice(0, 10);
-  const { data: profile } = await db
+  const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("xp, coins, streak_days, longest_streak, last_active_date")
     .eq("id", userId)
     .maybeSingle();
+  if (profileError) throw new Error("Could not load learner rewards");
 
   if (profile) {
     const last = profile.last_active_date as string | null;
@@ -195,7 +196,7 @@ export async function awardProgress(
       const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       streak = last === yesterday ? streak + 1 : 1;
     }
-    await db
+    const { error: profileUpdateError } = await db
       .from("profiles")
       .update({
         xp: (profile.xp ?? 0) + (input.xp ?? 0),
@@ -205,14 +206,16 @@ export async function awardProgress(
         last_active_date: today,
       })
       .eq("id", userId);
+    if (profileUpdateError) throw new Error("Could not save learner rewards");
   }
 
-  const { data: day } = await db
+  const { data: day, error: dayError } = await db
     .from("learning_days")
     .select("*")
     .eq("user_id", userId)
     .eq("day", today)
     .maybeSingle();
+  if (dayError) throw new Error("Could not load daily learning progress");
 
   const row = {
     user_id: userId,
@@ -223,5 +226,8 @@ export async function awardProgress(
     words_reviewed: (day?.words_reviewed ?? 0) + (input.words ?? 0),
     speaking_attempts: (day?.speaking_attempts ?? 0) + (input.attempts ?? 0),
   };
-  await db.from("learning_days").upsert(row, { onConflict: "user_id,day" });
+  const { error: dayUpdateError } = await db
+    .from("learning_days")
+    .upsert(row, { onConflict: "user_id,day" });
+  if (dayUpdateError) throw new Error("Could not save daily learning progress");
 }

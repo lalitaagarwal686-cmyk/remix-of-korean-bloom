@@ -115,7 +115,11 @@ export async function searchVocabulary(opts: {
   const size = opts.pageSize ?? 24;
   const from = opts.page * size;
   const to = from + size - 1;
-  const term = (opts.q ?? "").trim().replace(/[,()%*]/g, " ");
+  const term = (opts.q ?? "")
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}\s\-']/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   if (opts.kind === "grammar") {
     let query = supabase.from("grammar_topics").select(GRAMMAR_COLUMNS, { count: "exact" });

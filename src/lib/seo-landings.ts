@@ -32,8 +32,8 @@ export const seoLandings: SeoLanding[] = [
     bullets: [
       { title: "A complete beginner path", text: "Hangul reading and writing through to everyday conversation, in a set order that builds on itself." },
       { title: "Study guides, not just apps", text: "Reference sheets for particles, verb endings and numbers that you can revisit any time." },
-      { title: "Audio and listening drills", text: "Every vocabulary item and dialogue is paired with native-speed Korean audio you can replay." },
-      { title: "No credit card needed", text: "Create a free account, take the placement test and start your first mission in minutes." },
+      { title: "Audio and listening drills", text: "Every vocabulary item and dialogue is paired with browser-based Korean speech playback you can replay." },
+      { title: "No credit card needed", text: "Create a free account and explore the public learning guides and practice activities currently available." },
     ],
     sections: [
       {
@@ -42,82 +42,82 @@ export const seoLandings: SeoLanding[] = [
       },
       {
         heading: "When you are ready for more",
-        body: "The free track covers Hangul and beginner conversation. When you want TOPIK preparation, pronunciation scoring and an unlimited AI tutor, the full academy unlocks the rest of the path.",
+        body: "Public pages include beginner learning guides and sample practice. AI tutor sessions depend on service configuration and daily usage limits; full TOPIK mock banks are not available yet.",
       },
     ],
     ctaPrimary: { label: "Start a free lesson", to: "/learn" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/certificates",
     metaTitle: "Korean Language Certificate Course Online | Urinara",
     metaDescription:
-      "Enroll in an accredited Korean language certificate course today. Gain official credentials and boost your language profile with online studies at Urinara!",
+      "Track your Korean learning progress with Urinara. The platform does not currently issue accredited or official Korean language certificates.",
     eyebrow: "Certificates",
     korean: "인증 과정",
-    h1: "A Korean certificate course built on proof, not attendance",
+    h1: "Korean learning progress tracking — what is available today",
     intro:
-      "Level-by-level certificate tracks where each certificate is earned by what you can actually do: read Hangul, hold a conversation, and pass timed level checks.",
-    bulletsHeading: "How the certificate track works",
+      "Urinara currently records learning activity and progress in your account. Official or accredited certificates and timed level checks are not available.",
+    bulletsHeading: "What learning progress currently includes",
     bullets: [
-      { title: "Six levels, six milestones", text: "Each level ends with a speaking, listening and reading check — pass it and the level certificate is recorded on your profile." },
-      { title: "Speaking is mandatory", text: "You cannot certificate out of speaking. Every level check includes a live conversation task scored for pronunciation and fluency." },
-      { title: "Progress you can share", text: "Your profile keeps a verifiable record of completed levels, XP and streaks you can show to employers or universities." },
-      { title: "Aligned to TOPIK levels", text: "Certificate levels map onto TOPIK 1–6, so your preparation doubles as exam preparation." },
+      { title: "Saved learning activity", text: "Your profile can show supported learning activity and saved progress; it does not currently issue level certificates." },
+      { title: "Speaking is mandatory", text: "AI conversation practice is available when configured. Feedback is based on the speech-to-text transcript, not acoustic pronunciation or fluency measurement." },
+      { title: "Progress you can share", text: "Your profile tracks in-app activity such as supported lesson progress, XP and streaks. These are not formal qualifications." },
+      { title: "Aligned to TOPIK levels", text: "Learning levels are not official TOPIK scores or certifications." },
     ],
     sections: [
       {
-        heading: "Credentials for jobs, visas and study",
-        body: "Indian learners use Korean certificates for Korea-facing employers, higher study applications and cultural exchange programmes. Urinara's level records give you structured evidence of what you have mastered, level by level.",
+        heading: "Learning records and formal credentials",
+        body: "Urinara's in-app progress records are for personal learning support. They are not accredited certificates and should not be presented as formal proof of Korean proficiency for jobs, visas or university admission.",
       },
       {
-        heading: "Start with the placement test",
-        body: "Not sure which certificate level to aim for? The free six-minute placement test places you on the path, and your first level check is included with your course.",
+        heading: "Choose a starting level",
+        body: "Choose a starting level based on your current experience. A diagnostic placement test and certificate assessment are not currently available.",
       },
     ],
     ctaPrimary: { label: "View course levels", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/exam-prep",
     metaTitle: "Exam Korean Language & TOPIK Prep Courses | Urinara",
     metaDescription:
-      "Prepare for your exam Korean language tests with confidence! Master TOPIK vocabulary, practice mock exams, and achieve top scores online with Urinara.",
+      "Explore TOPIK study guidance and available practice categories. Full mock question banks are not yet available on Urinara.",
     eyebrow: "Exam preparation",
     korean: "시험 준비",
-    h1: "Korean exam preparation with timed mocks and real strategy",
+    h1: "Korean exam preparation guidance and practice categories",
     intro:
-      "TOPIK-style mock papers, listening strategy, writing templates and vocabulary drills — a preparation plan that tells you exactly what to do each week before exam day.",
+      "Explore TOPIK study guidance and available categories. Full mock papers, scored writing templates and complete question banks are not currently playable.",
     bulletsHeading: "What exam prep includes",
     bullets: [
-      { title: "Timed TOPIK mock papers", text: "TOPIK I and TOPIK II mocks with the real section structure and time pressure, so exam day holds no surprises." },
+      { title: "TOPIK mock papers (coming later)", text: "Full TOPIK I and TOPIK II mock question banks are not published yet." },
       { title: "Listening strategy", text: "How to catch the question before the audio finishes, and what to do when you miss a line." },
       { title: "Writing templates", text: "Sentence frames for TOPIK II short and long writing that fit the rubric, not memorised essays." },
-      { title: "Weekly study plan", text: "A week-by-week schedule that balances vocabulary, grammar, listening and mock papers." },
+      { title: "Weekly study plan", text: "Study planning guidance for vocabulary, grammar and listening; playable mock papers are not available yet." },
     ],
     sections: [
       {
         heading: "Preparation that starts from your level",
-        body: "Your placement test result sets your starting mock paper and study plan. Weak areas from practice feed back into your daily missions, so revision targets what you actually get wrong.",
+        body: "Choose your starting level manually. Available practice and saved learning progress can help you decide what to review next.",
       },
       {
         heading: "Speaking still counts",
         body: "TOPIK does not test speaking, but strong speaking makes every other section easier — faster reading aloud, better listening prediction and more natural writing. Practice sessions keep your ear sharp.",
       },
     ],
-    ctaPrimary: { label: "Try a free mock", to: "/topik" },
+    ctaPrimary: { label: "Explore TOPIK guidance", to: "/topik" },
     ctaSecondary: { label: "Explore courses", to: "/courses" },
   },
   {
     slug: "/learn-korean-online",
     metaTitle: "Learn Korean Online | Interactive Smart Classes - Urinara",
     metaDescription:
-      "Learn Korean online with AI-driven interactive lessons, vocabulary drills, and real-time speaking practice. Transform your language skills with Urinara!",
+      "Learn Korean online with beginner guides, vocabulary practice, grammar explanations and AI conversation when the service is configured.",
     eyebrow: "Online classes",
     korean: "온라인 학습",
     h1: "Learn Korean online with interactive smart classes",
     intro:
-      "Browser-based Korean classes with audio, instant quiz feedback, pronunciation scoring and an AI tutor — study from home, on your phone, on your schedule.",
+      "Browser-based Korean classes with audio, instant quiz feedback, transcript-based language feedback and an AI tutor — study from home, on your phone, on your schedule.",
     bulletsHeading: "Why learners study online with Urinara",
     bullets: [
       { title: "Interactive by default", text: "Every lesson ends with you answering, tapping, recording or speaking — never just watching." },
@@ -128,7 +128,7 @@ export const seoLandings: SeoLanding[] = [
     sections: [
       {
         heading: "A full class in 2–5 minutes",
-        body: "Each online mission is a compact class: warm-up, vocabulary with native audio, one grammar pattern and a speaking task. Short enough for a commute, structured enough to compound week after week.",
+        body: "Each online mission is a compact class: warm-up, vocabulary with browser speech playback, one grammar pattern and a speaking task. Short enough for a commute, structured enough to compound week after week.",
       },
       {
         heading: "Study anywhere, stay consistent",
@@ -147,7 +147,7 @@ export const seoLandings: SeoLanding[] = [
     korean: "무료 레슨",
     h1: "Free Korean lessons for beginners and beyond",
     intro:
-      "Curated free lessons with native audio, grammar notes and conversation drills — the fastest honest way to find out whether Urinara's method works for you.",
+      "Explore beginner learning guides, browser speech playback, grammar notes and sample conversation practice.",
     bulletsHeading: "Inside the free lessons",
     bullets: [
       { title: "Greetings and introductions", text: "Your first real conversation: hello, who you are, where you are from — with audio to copy." },
@@ -192,11 +192,11 @@ export const seoLandings: SeoLanding[] = [
       },
       {
         heading: "Upgrade only when you outgrow it",
-        body: "When you want the AI tutor, pronunciation scoring and TOPIK mocks without limits, the full academy is there. Until then, the free track is a complete beginner course on its own.",
+        body: "AI tutor sessions are subject to daily usage limits and service availability. TOPIK mock question banks are not available yet; use the public guides and practice activities to get started.",
       },
     ],
     ctaPrimary: { label: "Start free, right now", to: "/learn" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/korean-learning-website",
@@ -207,10 +207,10 @@ export const seoLandings: SeoLanding[] = [
     korean: "우리나라 아카데미",
     h1: "A Korean learning website for every level — Hangul to TOPIK II",
     intro:
-      "One website that takes you from your first syllable block to timed TOPIK mocks: structured courses, smart AI tools and free study materials in between.",
+      "One website for Hangul guides, Korean vocabulary and grammar practice, AI conversation when configured, and TOPIK study guidance.",
     bulletsHeading: "What makes it work for all levels",
     bullets: [
-      { title: "A placement test first", text: "A free six-minute test puts you on the right rung of the curriculum from day one." },
+      { title: "Choose your starting level", text: "Choose a starting level based on your current experience; an adaptive placement test is not available yet." },
       { title: "Structured Hangul courses", text: "Reading and writing taught as skills with drills and feedback, not an alphabet chart." },
       { title: "Smart AI tools", text: "An AI tutor for conversation, pronunciation scoring, and mistake tracking that resurfaces your weak spots." },
       { title: "Free study materials", text: "Study guides, vocabulary lists and listening drills available without payment." },
@@ -226,7 +226,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "See how it works", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/beginner-korean-lessons",
@@ -240,7 +240,7 @@ export const seoLandings: SeoLanding[] = [
       "Structured beginner lessons that take you from zero to daily conversation — step-by-step Hangul reading and writing, then the words and patterns you will use every day.",
     bulletsHeading: "The beginner path, step by step",
     bullets: [
-      { title: "Step 1 — Hangul reading", text: "Consonant and vowel sounds, syllable blocks, and reading drills with native audio." },
+      { title: "Step 1 — Hangul reading", text: "Consonant and vowel sounds, syllable blocks, and reading drills with browser speech playback." },
       { title: "Step 2 — Hangul writing", text: "Stroke order and spelling practice so you can type and hand-write Korean correctly." },
       { title: "Step 3 — Daily vocabulary", text: "Greetings, numbers, food, directions and time — reviewed with spaced repetition." },
       { title: "Step 4 — First conversations", text: "Simple sentence patterns for introducing yourself, ordering food and asking questions." },
@@ -260,47 +260,47 @@ export const seoLandings: SeoLanding[] = [
   },
   {
     slug: "/korean-courses-with-certificate",
-    metaTitle: "Online Korean Language Courses with Certificate | Urinara",
+    metaTitle: "Korean Learning Progress & Certificate Information | Urinara",
     metaDescription:
-      "Earn recognized credentials with online Korean language courses with certificate options. Build professional language fluency flexibly online with Urinara!",
-    eyebrow: "Certificate courses",
+      "Explore Korean learning progress tools and course guides. Urinara does not currently issue recognized, accredited or official Korean language certificates.",
+    eyebrow: "Learning records", 
     korean: "수료증",
-    h1: "Online Korean language courses with certificate options",
+    h1: "Korean learning courses and progress tracking",
     intro:
-      "Flexible online courses where each completed level earns a certificate — built for working learners who need credentials and professional fluency on their own schedule.",
+      "Flexible online learning guides for working learners. In-app progress is available, but formal or accredited certificates are not currently issued.",
     bulletsHeading: "Built for working learners",
     bullets: [
       { title: "Flexible schedule", text: "2–5 minute missions fit around a job or full-time studies; evenings, commutes, lunch breaks." },
-      { title: "Level certificates", text: "Pass the level check — speaking included — and your certificate is recorded on your profile." },
+      { title: "In-app learning progress", text: "Your profile tracks supported learning activity; level checks and certificate issuance are not currently available." },
       { title: "Professional vocabulary tracks", text: "Business Korean modules for workplace emails, meetings and interviews." },
-      { title: "TOPIK-aligned levels", text: "Course levels map to TOPIK 1–6 so certificates double as exam milestones." },
+      { title: "TOPIK-aligned levels", text: "Self-selected learning levels are not official TOPIK scores or certificates." },
     ],
     sections: [
       {
         heading: "Fluency you can point to",
-        body: "A certificate matters only if the skill behind it is real. Level checks here test live speaking, listening and reading — so the credential on your profile represents what you can do in a room with a Korean speaker.",
+        body: "Urinara currently provides learning guides and in-app progress tracking. It does not issue formal certificates or independently verify language proficiency.",
       },
       {
         heading: "Start from your real level",
-        body: "The placement test keeps experienced learners out of beginner material and gives true beginners a clean starting line. Certificates then follow at the pace you actually study.",
+        body: "Choose your starting level manually. In-app progress can help you follow your learning, but official certificates are not issued.",
       },
     ],
-    ctaPrimary: { label: "Browse certificate courses", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaPrimary: { label: "Browse Korean learning guides", to: "/courses" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/interactive-korean-learning",
     metaTitle: "Interactive Korean Learning & Smart AI Coaching | Urinara",
     metaDescription:
-      "Experience interactive Korean learning powered by smart AI tools. Get instant feedback on grammar, pronunciation, and vocabulary in real-time on Urinara!",
+      "Explore interactive Korean learning with grammar and vocabulary practice plus AI conversation when the service is configured.",
     eyebrow: "AI coaching",
     korean: "AI 코칭",
     h1: "Interactive Korean learning with instant AI feedback",
     intro:
-      "Grammar corrections, pronunciation scores and vocabulary feedback in real time — a smart AI coach that reacts to what you say, not a playlist of videos.",
-    bulletsHeading: "Real-time feedback, every session",
+      "Grammar corrections, transcript-based language feedback and vocabulary feedback in real time — a smart AI coach that reacts to what you say, not a playlist of videos.",
+    bulletsHeading: "Practice feedback when available",
     bullets: [
-      { title: "Pronunciation scoring", text: "Speak and get scored on pronunciation, fluency and confidence — with the exact syllables to fix." },
+      { title: "Transcript-based speaking feedback", text: "Get text-based language suggestions from speech-to-text transcripts. Actual audio pronunciation, fluency and confidence scoring are not available." },
       { title: "Grammar corrections", text: "The AI tutor flags particle and ending mistakes as you make them, with a short explanation." },
       { title: "Vocabulary coaching", text: "Words you miss are tracked and resurfaced by the spaced-repetition engine until they stick." },
       { title: "Mistake memory", text: "Your weak spots persist across sessions, so coaching targets your patterns, not generic ones." },
@@ -327,10 +327,10 @@ export const seoLandings: SeoLanding[] = [
     korean: "한국어 배우기",
     h1: "'I want to learn Korean' — here is exactly how to start",
     intro:
-      "You said it, now do it: take the free placement test, start your first 5-minute lesson today, and let a structured path carry you from Hangul to real conversation.",
+      "Start with Hangul guides and available practice activities, then build toward Korean conversation step by step.",
     bulletsHeading: "Your first week, planned for you",
     bullets: [
-      { title: "Day 1 — Placement", text: "A free six-minute test finds your true starting point, even if that is zero." },
+      { title: "Day 1 — Choose your level", text: "Choose a starting level based on your current Korean experience; an adaptive placement test is not available." },
       { title: "Days 2–3 — Hangul", text: "First sounds and syllable blocks with audio you can replay until reading clicks." },
       { title: "Days 4–5 — First words", text: "Greetings and survival phrases, spoken out loud in every lesson." },
       { title: "Days 6–7 — First conversation", text: "Introduce yourself to the AI tutor and finish week one having spoken Korean." },
@@ -342,11 +342,11 @@ export const seoLandings: SeoLanding[] = [
       },
       {
         heading: "Fun and effective, not either",
-        body: "XP, coins, badges and a leaderboard keep it game-like; timed level checks and TOPIK mocks keep it honest. You need both to reach fluency.",
+        body: "XP, coins, badges and learning progress can support a regular study habit. Timed level checks and playable TOPIK mock papers are not available yet.",
       },
     ],
     ctaPrimary: { label: "Start your first lesson", to: "/learn" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/korean-classes-near-me",
@@ -360,19 +360,19 @@ export const seoLandings: SeoLanding[] = [
       "No commute, no fixed timetable, no waiting for the next batch: live-quality Korean classes online, from your home, any hour that suits you.",
     bulletsHeading: "Better than the nearest classroom",
     bullets: [
-      { title: "Any hour, any day", text: "Classes are recorded lessons and live AI conversation — available at 6 am or midnight." },
+      { title: "Any hour, any day", text: "Self-paced learning guides are available online; AI conversation depends on configured service availability and daily usage limits." },
       { title: "No batch waiting", text: "Offline institutes start new batches on their calendar; you start today." },
-      { title: "Speaking guaranteed", text: "Many local classes run 40 students wide and rarely hear you speak. Here, every lesson ends with you talking." },
+      { title: "Optional speaking practice", text: "Use optional AI conversation and speaking practice when available; speaking is not guaranteed in every lesson." },
       { title: "India-friendly pricing", text: "A free tier to start, and paid plans priced for Indian learners rather than imported syllabi." },
     ],
     sections: [
       {
         heading: "The classroom comes to you",
-        body: "Structured lessons with native audio, instant quizzes, pronunciation scoring and an AI tutor give you what a good offline class would — minus the travel, the schedule and the batch of forty.",
+        body: "Learning guides, browser speech playback, practice activities and AI conversation when configured can support self-paced study.",
       },
       {
         heading: "Try it before you decide",
-        body: "Take the free placement test and complete your first lesson tonight. If the format works for you, continue for free as long as you like before considering the full academy.",
+        body: "Choose a starting level and explore the available public guides and practice activities. AI tutor usage is subject to service availability and daily limits.",
       },
     ],
     ctaPrimary: { label: "Start from home tonight", to: "/learn" },
@@ -420,9 +420,9 @@ export const seoLandings: SeoLanding[] = [
       "If you are considering Class 101 for Korean, see what a speaking-first, India-focused alternative offers: structured paths, an AI tutor and a free starting tier.",
     bulletsHeading: "How Urinara differs",
     bullets: [
-      { title: "Speaking-first method", text: "Every lesson ends with you speaking Korean out loud, scored for pronunciation and fluency." },
+      { title: "Speaking-first method", text: "Speaking activities are available in selected practice flows; transcript feedback is not an acoustic pronunciation or fluency score." },
       { title: "Built for Indian learners", text: "Sound explanations and examples pitched to English and Hindi speakers, with INR-friendly pricing." },
-      { title: "Structured level paths", text: "A placement test, level checks and TOPIK-aligned milestones instead of browsing loose class videos." },
+      { title: "Structured level paths", text: "Self-selected learning levels and available practice guides, without formal placement tests or official TOPIK certification." },
       { title: "Free starting tier", text: "Study the beginner track free before paying for anything." },
     ],
     sections: [
@@ -452,8 +452,8 @@ export const seoLandings: SeoLanding[] = [
     bullets: [
       { title: "Daily speaking reps", text: "Institute classes meet a few times a week; your pronunciation needs reps every day." },
       { title: "Vocabulary between classes", text: "Spaced-repetition drills keep new words alive until the next lesson recycles them." },
-      { title: "Instant pronunciation feedback", text: "Hear yourself scored immediately — something even the best classroom cannot do per student." },
-      { title: "Exam-aligned practice", text: "TOPIK-style mocks and timed drills that mirror what institute curricula build toward." },
+      { title: "Instant pronunciation feedback", text: "Compare speech-to-text results and review text-based feedback; this does not measure the sound of your pronunciation." },
+      { title: "Exam-aligned practice", text: "TOPIK study guidance and available practice categories; full mock question banks and timed tests are not published yet." },
     ],
     sections: [
       {
@@ -481,7 +481,7 @@ export const seoLandings: SeoLanding[] = [
     bulletsHeading: "Academic readiness tools",
     bullets: [
       { title: "Advanced grammar track", text: "Complex endings, formal registers and academic sentence patterns beyond beginner conversation." },
-      { title: "TOPIK II readiness", text: "Timed mocks and writing templates aimed at the levels universities ask for." },
+      { title: "TOPIK II readiness", text: "TOPIK study guidance for vocabulary, reading, listening and writing; full mock papers and scored writing feedback are not currently available." },
       { title: "Academic vocabulary", text: "High-register words and news-style reading practice for formal contexts." },
       { title: "Consistent daily reps", text: "Degree prep takes years; streaks, missions and spaced review are what keep daily study alive." },
     ],
@@ -492,11 +492,11 @@ export const seoLandings: SeoLanding[] = [
       },
       {
         heading: "Score the entry requirement",
-        body: "Most Korean university programmes ask for TOPIK II level 3 or higher. Targeted mock practice and writing feedback aim your preparation at that number.",
+        body: "Check each university's current language requirements directly. Urinara currently offers TOPIK study guidance; full mock question banks and scored writing feedback are not available yet.",
       },
     ],
     ctaPrimary: { label: "Build your base", to: "/courses" },
-    ctaSecondary: { label: "Try a TOPIK mock", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
 ];
 

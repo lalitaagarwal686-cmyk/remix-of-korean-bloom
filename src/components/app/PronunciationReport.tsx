@@ -6,12 +6,12 @@ import type { PronunciationResult } from "@/lib/ai/types";
 import { cn } from "@/lib/utils";
 
 const METRICS: { key: keyof PronunciationResult; label: string }[] = [
-  { key: "pronunciation", label: "Pronunciation" },
+  { key: "pronunciation", label: "Pronunciation estimate" },
   { key: "grammar", label: "Grammar" },
   { key: "vocabulary", label: "Vocabulary" },
   { key: "fluency", label: "Fluency" },
   { key: "naturalness", label: "Naturalness" },
-  { key: "confidence", label: "Confidence" },
+  { key: "confidence", label: "Text confidence estimate" },
 ];
 
 export function ScoreBar({ label, value }: { label: string; value: number }) {
@@ -53,7 +53,7 @@ export function PronunciationReport({
           <p className="text-xs text-muted-foreground">
             {result.demoMode
               ? "Demo analysis — heuristic scoring, not a real pronunciation model."
-              : "Scored by the AI speaking coach."}
+              : "AI feedback from the speech-to-text transcript only. It cannot hear or score actual pronunciation, accent, or vocal confidence."}
           </p>
         </div>
         <div className="text-right">

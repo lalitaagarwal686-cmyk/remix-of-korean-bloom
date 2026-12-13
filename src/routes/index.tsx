@@ -93,7 +93,7 @@ function Hero() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="min-h-12">
-              <Link to="/topik">Take Placement Test</Link>
+              <Link to="/topik">Explore TOPIK guidance</Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="min-h-12">
               <Link to="/courses">Explore Courses</Link>
@@ -139,7 +139,7 @@ function PathSection() {
         eyebrow="Learning path"
         korean="학습 경로"
         title="One clear road, from first letter to fluent conversation"
-        description="Use a guided sequence that moves from placement and daily practice to review and real usage."
+        description="Use a guided sequence that moves from beginner learning guides and practice to review and real usage."
       />
       <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {learningPath.map((item, i) => (
@@ -317,17 +317,17 @@ function SpeakingSection() {
     {
       icon: Mic,
       title: "Speaking drills",
-      body: "Shadow native audio, record yourself and get syllable-level pronunciation scoring.",
+      body: "Use browser speech playback, speak a phrase and compare the speech-to-text transcript. This is not acoustic pronunciation scoring.",
     },
     {
       icon: Headphones,
-      title: "Listening ladders",
-      body: "Clips graded from slow classroom Korean to natural drama-speed conversation.",
+      title: "Listening practice", 
+      body: "Use Korean speech playback and repeat short phrases at a comfortable pace.",
     },
     {
       icon: PenLine,
-      title: "Writing feedback",
-      body: "Short writing tasks corrected for particles, spacing and register.",
+      title: "Writing practice", 
+      body: "Practise short Korean sentences and review grammar and vocabulary guidance.",
     },
   ];
   return (
@@ -402,13 +402,13 @@ function AiSection() {
       <SectionHeading
         eyebrow="AI practice"
         korean="AI 연습"
-        title="A patient conversation partner, available at 6am"
+        title="A patient AI conversation partner"
         description="Role-play ordering food, an interview, or a first meeting. Get corrections in plain English, then try again."
       />
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: Brain, t: "Adaptive difficulty", b: "Practice at a level suited to your learning goals." },
-          { icon: Mic, t: "Pronunciation score", b: "Pronunciation feedback based on supported speech analysis." },
+          { icon: Mic, t: "Transcript feedback", b: "Review speech-to-text results and text-based language suggestions; audio pronunciation scoring is not available." },
           { icon: Sparkles, t: "Instant corrections", b: "Why it was wrong, not just that it was." },
           { icon: BookOpen, t: "Saved mistakes", b: "Errors return automatically in tomorrow's review." },
         ].map((item, i) => (
@@ -448,10 +448,10 @@ function DashboardPreview() {
 
 function ProcessSection() {
   const steps = [
-    { t: "Diagnose", b: "Six-minute placement test finds your true starting level." },
+    { t: "Choose a level", b: "Select a starting level that matches your current Korean experience." },
     { t: "Plan", b: "Choose a study routine that fits your available time." },
     { t: "Practice", b: "Lessons, drills and AI role-play stack into short sessions." },
-    { t: "Prove", b: "Monthly checkpoints and mock exams confirm real progress." },
+    { t: "Track", b: "Follow saved lessons, vocabulary reviews and your learning progress." },
   ];
   return (
     <Section>
@@ -506,7 +506,7 @@ function FinalCta() {
           Your first Korean lesson takes twenty minutes
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Start free with Hangul, the placement test and daily practice. Upgrade only when you are
+          Start with Hangul guides and available practice activities. Upgrade only when you are
           ready for the full TOPIK track.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
