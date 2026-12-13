@@ -51,25 +51,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(data.session);
           setAuthError(null);
         })
-        .catch((error: unknown) => {
+        .catch(async (error: unknown) => {
           if (!active) return;
-          console.error("Could not restore the Supabase session", error);
+          console.error("Could not restore the Supabase session; clearing the local session", error);
+
+          // A stale/corrupt browser token must not trap the learner on the
+          // workspace error screen. Clear only this browser's local session;
+          // the /app route will then send the learner to sign in again.
+          try {
+            await supabase.auth.signOut({ scope: "local" });
+          } catch (cleanupError) {
+            console.warn("Could not clear the local Supabase session", cleanupError);
+          }
+
+          if (!active) return;
           setSession(null);
-          setAuthError(
-            "We couldn't restore your sign-in session. Check your connection and try again.",
-          );
+          setAuthError(null);
         })
         .finally(() => {
           if (active) setLoading(false);
         });
     } catch (error) {
-      // Supabase client creation can fail synchronously when deployment
-      // environment variables are missing or malformed. Surface a retryable
-      // state instead of leaving the workspace spinner running forever.
+      // A missing/malformed deployment configuration is different from an
+      // expired browser session: keep a visible, retryable configuration error.
       console.error("Could not initialize Supabase authentication", error);
       setSession(null);
       setAuthError(
-        "Sign-in is temporarily unavailable. Please check the connection and try again.",
+        error instanceof Error
+          ? error.message
+          : "Sign-in is temporarily unavailable. Check the Supabase connection and try again.",
       );
       setLoading(false);
     }
