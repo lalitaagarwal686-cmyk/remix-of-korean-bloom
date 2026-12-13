@@ -36,7 +36,7 @@ export const sendTurn = createServerFn({ method: "POST" })
     z
       .object({
         sessionId: z.string().uuid(),
-        userText: z.string().max(600).default(""),
+        userText: z.string().trim().min(1).max(600),
       })
       .parse(input),
   )
