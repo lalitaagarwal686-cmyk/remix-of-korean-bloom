@@ -39,7 +39,6 @@ import { Route as TopikRouteImport } from './routes/topik'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAchievementsRouteImport } from './routes/app.achievements'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
-import { Route as AppFreetalkRouteImport } from './routes/app.freetalk'
 import { Route as AppGrammarRouteImport } from './routes/app.grammar'
 import { Route as AppHistoryRouteImport } from './routes/app.history'
 import { Route as AppLeaderboardRouteImport } from './routes/app.leaderboard'
@@ -209,11 +208,6 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFreetalkRoute = AppFreetalkRouteImport.update({
-  id: '/freetalk',
-  path: '/freetalk',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppGrammarRoute = AppGrammarRouteImport.update({
   id: '/grammar',
   path: '/grammar',
@@ -320,7 +314,6 @@ export interface FileRoutesByFullPath {
   '/topik': typeof TopikRoute
   '/app/achievements': typeof AppAchievementsRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/freetalk': typeof AppFreetalkRoute
   '/app/grammar': typeof AppGrammarRoute
   '/app/history': typeof AppHistoryRoute
   '/app/leaderboard': typeof AppLeaderboardRoute
@@ -822,13 +815,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/freetalk': {
-      id: '/app/freetalk'
-      path: '/freetalk'
-      fullPath: '/app/freetalk'
-      preLoaderRoute: typeof AppFreetalkRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/grammar': {
       id: '/app/grammar'
       path: '/grammar'
@@ -952,7 +938,6 @@ const AppScenariosRouteWithChildren = AppScenariosRoute._addFileChildren(
 interface AppRouteChildren {
   AppAchievementsRoute: typeof AppAchievementsRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppFreetalkRoute: typeof AppFreetalkRoute
   AppGrammarRoute: typeof AppGrammarRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppLeaderboardRoute: typeof AppLeaderboardRoute
@@ -973,7 +958,6 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAchievementsRoute: AppAchievementsRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppFreetalkRoute: AppFreetalkRoute,
   AppGrammarRoute: AppGrammarRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppLeaderboardRoute: AppLeaderboardRoute,
