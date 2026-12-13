@@ -7,6 +7,7 @@ export function StreakStrip({ className }: { className?: string }) {
   const pct = Math.round((progressData.xp / (progressData.xp + progressData.xpToNext)) * 100);
   return (
     <div className={cn("surface-card p-5", className)}>
+      <p className="mb-4 text-center text-xs text-muted-foreground">Illustrative sample data — not a learner account</p>
       <div className="grid grid-cols-3 gap-3 text-center">
         <Stat icon={Flame} value={`${progressData.streak}`} label="day streak" tone="accent" />
         <Stat icon={Star} value={progressData.xp.toLocaleString()} label="XP earned" />
