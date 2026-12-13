@@ -4,10 +4,14 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, urinara-system-audit-fixes]
+    branches: [main]
 
 permissions:
   contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
