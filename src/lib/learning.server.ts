@@ -122,45 +122,50 @@ export async function createSession(
 }
 
 export async function respondToTurn(db: Db, userId: string, sessionId: string, userText: string) {
-  const { data: session } = await db
+  const { data: session, error: sessionError } = await db
     .from("conversation_sessions")
     .select("*, scenarios(*), tutors(*)")
     .eq("id", sessionId)
     .eq("user_id", userId)
     .is("ended_at", null)
     .maybeSingle();
+  if (sessionError) throw new Error("Could not load conversation");
   if (!session) throw new Error("Conversation not found or already ended");
 
   if (userText.trim()) {
-    await db.from("conversation_messages").insert({
+    const { error: userMessageError } = await db.from("conversation_messages").insert({
       session_id: sessionId,
       user_id: userId,
       role: "user",
       content_ko: userText,
       romanization: romanize(userText),
     });
+    if (userMessageError) throw new Error("Could not save your message");
   }
 
-  const { data: history } = await db
+  const { data: history, error: historyError } = await db
     .from("conversation_messages")
     .select("role, content_ko")
     .eq("session_id", sessionId)
     .eq("user_id", userId)
     .order("created_at", { ascending: true })
     .limit(20);
+  if (historyError) throw new Error("Could not load conversation history");
 
-  const { data: profile } = await db
+  const { data: profile, error: learnerError } = await db
     .from("profiles")
     .select("level")
     .eq("id", userId)
     .maybeSingle();
-  const { data: mistakes } = await db
+  if (learnerError) throw new Error("Could not load learner settings");
+  const { data: mistakes, error: mistakesError } = await db
     .from("mistakes")
     .select("original, correction")
     .eq("user_id", userId)
     .eq("resolved", false)
     .order("created_at", { ascending: false })
     .limit(5);
+  if (mistakesError) throw new Error("Could not load learner corrections");
 
   const scenario = session.scenarios;
   const tutor = session.tutors;
@@ -182,7 +187,7 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     weaknesses: (mistakes ?? []).map((m) => `${m.original} → ${m.correction}`),
   });
 
-  await db.from("conversation_messages").insert({
+  const { error: tutorMessageError } = await db.from("conversation_messages").insert({
     session_id: sessionId,
     user_id: userId,
     role: "tutor",
@@ -191,12 +196,14 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     romanization: turn.romanization,
     breakdown: turn.breakdown,
   });
+  if (tutorMessageError) throw new Error("Could not save tutor response");
 
-  await db
+  const { error: sessionUpdateError } = await db
     .from("conversation_sessions")
     .update({ turns: (session.turns ?? 0) + 1, demo_mode: turn.demoMode })
     .eq("id", sessionId)
     .eq("user_id", userId);
+  if (sessionUpdateError) throw new Error("Could not update conversation progress");
 
   return turn;
 }
@@ -316,7 +323,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
   );
   const verifiedSeconds = Math.min(seconds, elapsedSeconds);
 
-  const { data: session } = await db
+  const { data: session, error: finishError } = await db
     .from("conversation_sessions")
     .update({
       ended_at: new Date().toISOString(),
@@ -331,6 +338,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
     .is("ended_at", null)
     .select("turns")
     .maybeSingle();
+  if (finishError) throw new Error("Could not finish conversation");
   if (!session) throw new Error("Conversation not found");
 
   await awardProgress(db, userId, {
