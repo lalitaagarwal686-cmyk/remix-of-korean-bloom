@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /** Speaks Korean text using the browser's speech synthesis (no external audio assets). */
 export function useKoreanSpeech() {
@@ -15,6 +15,15 @@ export function useKoreanSpeech() {
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    },
+    [],
+  );
 
   return { speak, speaking };
 }
