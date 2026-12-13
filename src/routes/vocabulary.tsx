@@ -23,8 +23,8 @@ type Search = { kind?: Kind | undefined; level?: string | undefined };
 export const Route = createFileRoute("/vocabulary")({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): Search => ({
-    kind: s.kind === "grammar" ? "grammar" : "words",
-    level: typeof s.level === "string" && s.level ? s.level : undefined,
+    kind: s["kind"] === "grammar" ? "grammar" : "words",
+    level: typeof s["level"] === "string" && s["level"] ? s["level"] : undefined,
   }),
   head: () => ({
     meta: [
