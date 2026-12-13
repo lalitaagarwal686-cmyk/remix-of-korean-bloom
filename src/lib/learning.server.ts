@@ -36,7 +36,8 @@ export async function getEntitlementFor(db: Db, userId: string) {
     conversationsUsedToday: used,
     dailyLimit: premium ? null : FREE_DAILY_AI_CONVERSATIONS,
     canStartConversation: premium || used < FREE_DAILY_AI_CONVERSATIONS,
-    aiConnected: Boolean(process.env["LOVABLE_API_KEY"]),
+    // GEMINI_API_KEY (Google AI Studio) or LOVABLE_API_KEY both count as "AI connected".
+    aiConnected: Boolean(process.env["GEMINI_API_KEY"] ?? process.env["LOVABLE_API_KEY"]),
   };
 }
 
