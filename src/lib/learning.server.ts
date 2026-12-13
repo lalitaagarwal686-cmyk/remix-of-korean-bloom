@@ -52,6 +52,18 @@ export async function createSession(
     return { error: "limit_reached" as const, entitlement, session: null, opening: null };
   }
 
+  // Enforce the daily free limit with one atomic database operation so
+  // simultaneous requests cannot both spend the final available slot.
+  const { data: quotaConsumed, error: quotaError } = await db.rpc("consume_ai_conversation", {
+    p_usage_date: today(),
+    p_daily_limit: FREE_DAILY_AI_CONVERSATIONS,
+    p_unlimited: entitlement.plan === "premium",
+  });
+  if (quotaError) throw new Error("Could not verify daily AI conversation quota");
+  if (!quotaConsumed) {
+    return { error: "limit_reached" as const, entitlement, session: null, opening: null };
+  }
+
   const { data: scenario } = input.scenarioId
     ? await db.from("scenarios").select("*").eq("id", input.scenarioId).maybeSingle()
     : { data: null };
@@ -90,22 +102,18 @@ export async function createSession(
     breakdown: opening.breakdown,
   });
 
-  const { data: usage } = await db
-    .from("ai_usage")
-    .select("conversations_started")
-    .eq("user_id", userId)
-    .eq("usage_date", today())
-    .maybeSingle();
-  await db.from("ai_usage").upsert(
-    {
-      user_id: userId,
-      usage_date: today(),
-      conversations_started: (usage?.conversations_started ?? 0) + 1,
+  return {
+    error: null,
+    entitlement: {
+      ...entitlement,
+      conversationsUsedToday: entitlement.conversationsUsedToday + 1,
+      canStartConversation:
+        entitlement.plan === "premium" ||
+        entitlement.conversationsUsedToday + 1 < FREE_DAILY_AI_CONVERSATIONS,
     },
-    { onConflict: "user_id,usage_date" },
-  );
-
-  return { error: null, entitlement, session, opening };
+    session,
+    opening,
+  };
 }
 
 export async function respondToTurn(db: Db, userId: string, sessionId: string, userText: string) {
