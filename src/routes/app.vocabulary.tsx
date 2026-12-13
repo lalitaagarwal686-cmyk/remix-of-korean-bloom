@@ -78,22 +78,17 @@ function Page() {
     }
   }
 
-  async function save() {
-    if (!result) return;
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
-      toast.error("Sign in to save words.");
-      return;
+  function save() {
+    if (!result || typeof window === "undefined") return;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("urinara-saved-words") ?? "[]") as WordExplanation[];
+      const next = [result, ...saved.filter((item) => item.term !== result.term)];
+      window.localStorage.setItem("urinara-saved-words", JSON.stringify(next));
+      toast.success(`Saved ${result.term} on this device`);
+    } catch {
+      toast.error("Could not save this word on this device.");
     }
-    const { error } = await supabase.from("user_vocabulary").insert({
-      user_id: auth.user.id,
-      custom_hangul: result.term,
-      custom_english: result.meaningEn,
-    });
-    if (error) toast.error("Could not save this word.");
-    else toast.success(`Saved ${result.term} to your wordbook`);
   }
-
   return (
     <>
       <PageHeader
