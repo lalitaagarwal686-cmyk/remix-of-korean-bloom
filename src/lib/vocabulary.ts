@@ -156,13 +156,13 @@ export function shuffle<T>(items: T[]): T[] {
 }
 
 export async function loadDeck(kind: Kind, level: string | undefined, size = 20) {
-  const first = await searchVocabulary({ kind, level, page: 0, pageSize: 80 });
+  const first = await searchVocabulary({ kind, ...(level ? { level } : {}), page: 0, pageSize: 80 });
   if (!first.total) return [] as VocabEntry[];
   const pageCount = Math.max(1, Math.ceil(first.total / 80));
   const page = Math.floor(Math.random() * pageCount);
   const deck = page === 0
     ? first.rows
-    : (await searchVocabulary({ kind, level, page, pageSize: 80 })).rows;
+    : (await searchVocabulary({ kind, ...(level ? { level } : {}), page, pageSize: 80 })).rows;
   return shuffle(deck).slice(0, size);
 }
 
