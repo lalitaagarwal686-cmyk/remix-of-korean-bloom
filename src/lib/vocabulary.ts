@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 export type Sense = { ko: string; en: string; en_def: string; ex: string[] };
 export type VocabEntry = {
@@ -13,32 +14,95 @@ export type VocabEntry = {
   audio_url: string | null;
   senses: Sense[];
   english: string | null;
+  hindi: string | null;
 };
 export type Kind = "words" | "grammar";
+type KoreanLevel = Database["public"]["Enums"]["korean_level"];
 
-export const LEVELS = [
-  { value: "초급", label: "Beginner" },
-  { value: "중급", label: "Intermediate" },
-  { value: "고급", label: "Advanced" },
-] as const;
+export const LEVELS: { value: KoreanLevel; label: string }[] = [
+  { value: "beginner", label: "Beginner" },
+  { value: "topik_i", label: "TOPIK I" },
+  { value: "intermediate", label: "Intermediate" },
+  { value: "topik_ii", label: "TOPIK II" },
+  { value: "advanced", label: "Advanced" },
+];
 
-export const levelLabel = (v?: string | null) => LEVELS.find((l) => l.value === v)?.label ?? "Unlisted";
+export const levelLabel = (v?: string | null) =>
+  LEVELS.find((l) => l.value === v)?.label ?? "Unlisted";
 
 export const SOURCE_CREDIT =
-  "Source: 한국어기초사전 (Korean Learners' Dictionary), National Institute of Korean Language (국립국어원)";
+  "Korean vocabulary and grammar curriculum in the connected Urinara Academy database.";
 
-const COLUMNS = "id,word,pos,level,unit,category,hanja,pronunciation,audio_url,senses,english";
+const WORD_COLUMNS =
+  "id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi";
+const GRAMMAR_COLUMNS =
+  "id,pattern,meaning,level,explanation_en,explanation_hi,example_ko,example_en,example_romanization,speech_level";
 
-// The vocabulary table is not in the generated Supabase types yet.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const table = () => (supabase as any).from("vocabulary");
+function fromWord(row: {
+  id: string;
+  hangul: string;
+  romanization: string;
+  english: string;
+  hindi: string;
+  level: KoreanLevel;
+  part_of_speech: string;
+  category: string;
+  example_ko: string;
+  example_en: string;
+  example_hi: string;
+}): VocabEntry {
+  return {
+    id: row.id,
+    word: row.hangul,
+    pos: row.part_of_speech,
+    level: row.level,
+    unit: null,
+    category: row.category,
+    hanja: null,
+    pronunciation: row.romanization,
+    audio_url: null,
+    english: row.english,
+    hindi: row.hindi,
+    senses: [{
+      ko: row.example_hi || row.hindi,
+      en: row.english,
+      en_def: row.english,
+      ex: row.example_ko ? [row.example_ko] : [],
+    }],
+  };
+}
 
-// Grammar expressions have unit "문법‧표현"; everything else is a word or phrase.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function scoped(query: any, kind: Kind, level?: string) {
-  let q = kind === "grammar" ? query.like("unit", "문법%") : query.not("unit", "like", "문법%");
-  if (level) q = q.eq("level", level);
-  return q;
+function fromGrammar(row: {
+  id: string;
+  pattern: string;
+  meaning: string;
+  level: KoreanLevel;
+  explanation_en: string;
+  explanation_hi: string;
+  example_ko: string;
+  example_en: string;
+  example_romanization: string;
+  speech_level: string;
+}): VocabEntry {
+  return {
+    id: row.id,
+    word: row.pattern,
+    pos: "Grammar",
+    level: row.level,
+    unit: "Grammar",
+    category: row.speech_level,
+    hanja: null,
+    pronunciation: row.example_romanization,
+    audio_url: null,
+    english: row.meaning,
+    hindi: row.explanation_hi,
+    senses: [{
+      ko: row.explanation_hi,
+      en: row.explanation_en,
+      en_def: row.explanation_en,
+      ex: row.example_ko ? [row.example_ko] : [],
+    }],
+  };
 }
 
 export async function searchVocabulary(opts: {
@@ -49,35 +113,57 @@ export async function searchVocabulary(opts: {
   pageSize?: number;
 }) {
   const size = opts.pageSize ?? 24;
-  let query = scoped(table().select(COLUMNS, { count: "exact" }), opts.kind, opts.level);
+  const from = opts.page * size;
+  const to = from + size - 1;
   const term = (opts.q ?? "").trim().replace(/[,()%*]/g, " ");
-  if (term) query = query.or(`word.ilike.%${term}%,english.ilike.%${term}%`);
+
+  if (opts.kind === "grammar") {
+    let query = supabase.from("grammar_topics").select(GRAMMAR_COLUMNS, { count: "exact" });
+    if (opts.level) query = query.eq("level", opts.level as KoreanLevel);
+    if (term) {
+      query = query.or(
+        `pattern.ilike.%${term}%,meaning.ilike.%${term}%,explanation_en.ilike.%${term}%,explanation_hi.ilike.%${term}%`,
+      );
+    }
+    const { data, count, error } = await query
+      .order("sort_order")
+      .range(from, to);
+    if (error) throw error;
+    return { rows: (data ?? []).map((row) => fromGrammar(row)), total: count ?? 0 };
+  }
+
+  let query = supabase.from("vocabulary").select(WORD_COLUMNS, { count: "exact" });
+  if (opts.level) query = query.eq("level", opts.level as KoreanLevel);
+  if (term) {
+    query = query.or(
+      `hangul.ilike.%${term}%,english.ilike.%${term}%,hindi.ilike.%${term}%`,
+    );
+  }
   const { data, count, error } = await query
-    .order("word")
-    .range(opts.page * size, opts.page * size + size - 1);
+    .order("hangul")
+    .range(from, to);
   if (error) throw error;
-  return { rows: (data ?? []) as VocabEntry[], total: (count ?? 0) as number };
+  return { rows: (data ?? []).map((row) => fromWord(row)), total: count ?? 0 };
 }
 
 export function shuffle<T>(items: T[]): T[] {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
 }
 
 export async function loadDeck(kind: Kind, level: string | undefined, size = 20) {
-  const head = await scoped(table().select("id", { count: "exact", head: true }), kind, level);
-  const total: number = head.count ?? 0;
-  if (!total) return [] as VocabEntry[];
-  const start = Math.floor(Math.random() * Math.max(1, total - 80));
-  const { data, error } = await scoped(table().select(COLUMNS), kind, level)
-    .order("id")
-    .range(start, start + 79);
-  if (error) throw error;
-  return shuffle((data ?? []) as VocabEntry[]).slice(0, size);
+  const first = await searchVocabulary({ kind, level, page: 0, pageSize: 80 });
+  if (!first.total) return [] as VocabEntry[];
+  const pageCount = Math.max(1, Math.ceil(first.total / 80));
+  const page = Math.floor(Math.random() * pageCount);
+  const deck = page === 0
+    ? first.rows
+    : (await searchVocabulary({ kind, level, page, pageSize: 80 })).rows;
+  return shuffle(deck).slice(0, size);
 }
 
 export const meaning = (e: VocabEntry) =>
@@ -94,13 +180,13 @@ export function similarity(heard: string, target: string) {
   const y = norm(target);
   if (!x || !y) return 0;
   const d = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
-  for (let j = 1; j <= y.length; j++) d[0][j] = j;
+  for (let j = 1; j <= y.length; j++) d[0]![j] = j;
   for (let i = 1; i <= x.length; i++)
     for (let j = 1; j <= y.length; j++)
-      d[i][j] = Math.min(
-        d[i - 1][j] + 1,
-        d[i][j - 1] + 1,
-        d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1),
+      d[i]![j] = Math.min(
+        d[i - 1]![j]! + 1,
+        d[i]![j - 1]! + 1,
+        d[i - 1]![j - 1]! + (x[i - 1] === y[j - 1] ? 0 : 1),
       );
-  return Math.max(0, Math.round(100 * (1 - d[x.length][y.length] / Math.max(x.length, y.length))));
+  return Math.max(0, Math.round(100 * (1 - d[x.length]![y.length]! / Math.max(x.length, y.length))));
 }
