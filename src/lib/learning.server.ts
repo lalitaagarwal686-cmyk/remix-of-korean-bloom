@@ -499,3 +499,34 @@ export async function rebuildRecommendations(db: Db, userId: string) {
   }
   return { created: next.length, focus: focus ?? null };
 }
+
+export async function updateLearnerProfile(
+  db: Db,
+  userId: string,
+  input: {
+    displayName: string;
+    level: "beginner" | "topik_i" | "intermediate" | "topik_ii" | "advanced";
+    dailyGoalMinutes: number;
+    explanationLanguage: "en" | "hi";
+    speechSpeed: "slow" | "normal" | "fast";
+    reminderTime: string;
+    hintsEnabled: boolean;
+    notificationsEnabled: boolean;
+  },
+) {
+  const { error } = await db
+    .from("profiles")
+    .update({
+      display_name: input.displayName,
+      level: input.level,
+      daily_goal_minutes: input.dailyGoalMinutes,
+      explanation_language: input.explanationLanguage,
+      speech_speed: input.speechSpeed,
+      reminder_time: input.reminderTime,
+      hints_enabled: input.hintsEnabled,
+      notifications_enabled: input.notificationsEnabled,
+    })
+    .eq("id", userId);
+  if (error) throw new Error("Could not save your learner settings");
+  return { ok: true as const };
+}
