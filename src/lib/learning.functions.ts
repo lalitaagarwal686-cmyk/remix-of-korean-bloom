@@ -53,7 +53,7 @@ export const analyzeAttempt = createServerFn({ method: "POST" })
         sessionId: z.string().uuid().nullish(),
         lessonId: z.string().uuid().nullish(),
         targetText: z.string().min(1).max(400),
-        transcript: z.string().max(600).default(""),
+        transcript: z.string().trim().min(1).max(600),
         mode: z.enum(["repeat", "free", "shadowing"]).default("repeat"),
       })
       .parse(input),
