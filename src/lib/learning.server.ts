@@ -205,6 +205,7 @@ export async function scoreAttempt(
       .select("id")
       .eq("id", input.sessionId)
       .eq("user_id", userId)
+      .is("ended_at", null)
       .maybeSingle();
     if (sessionError) throw new Error("Could not verify conversation ownership");
     if (!ownedSession) throw new Error("Conversation not found");
@@ -264,6 +265,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
     .from("pronunciation_feedback")
     .select("overall")
     .eq("user_id", userId)
+    .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(5);
   const overall = feedback?.length
