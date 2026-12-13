@@ -64,7 +64,7 @@ function fromWord(row: {
     english: row.english,
     hindi: row.hindi,
     senses: [{
-      ko: row.example_hi || row.hindi,
+      ko: row.example_ko || row.hangul,
       en: row.english,
       en_def: row.english,
       ex: row.example_ko ? [row.example_ko] : [],
@@ -97,8 +97,8 @@ function fromGrammar(row: {
     english: row.meaning,
     hindi: row.explanation_hi,
     senses: [{
-      ko: row.explanation_hi,
-      en: row.explanation_en,
+      ko: row.example_ko || row.pattern,
+      en: row.meaning,
       en_def: row.explanation_en,
       ex: row.example_ko ? [row.example_ko] : [],
     }],
