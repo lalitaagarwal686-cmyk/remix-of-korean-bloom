@@ -34,13 +34,13 @@ function ProgressPage() {
     <div className="container-page py-8 sm:py-12">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold sm:text-3xl">Your progress</h1>
+          <h1 className="truncate text-2xl font-semibold sm:text-3xl">Example progress dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             <span className="font-kr">잘하고 있어요</span> — you are on pace for Level 8 in three
             weeks.
           </p>
         </div>
-        <Badge className="shrink-0 gap-1">
+        <Badge variant="secondary" className="shrink-0 gap-1">
           <Flame className="size-3.5" aria-hidden="true" /> {progressData.streak}
         </Badge>
       </div>
