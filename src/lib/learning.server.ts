@@ -198,9 +198,20 @@ export async function scoreAttempt(
     mode: "repeat" | "free" | "shadowing";
   },
 ) {
+  if (input.sessionId) {
+    const { data: ownedSession, error: sessionError } = await db
+      .from("conversation_sessions")
+      .select("id")
+      .eq("id", input.sessionId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (sessionError) throw new Error("Could not verify conversation ownership");
+    if (!ownedSession) throw new Error("Conversation not found");
+  }
+
   const result = await analyzePronunciation(input.targetText, input.transcript);
 
-  const { data: attempt } = await db
+  const { data: attempt, error: attemptError } = await db
     .from("speaking_attempts")
     .insert({
       user_id: userId,
@@ -213,6 +224,7 @@ export async function scoreAttempt(
     })
     .select("id")
     .single();
+  if (attemptError) throw new Error("Could not save speaking attempt");
 
   if (attempt) {
     await db.from("pronunciation_feedback").insert({
@@ -271,6 +283,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
     .eq("user_id", userId)
     .select("turns")
     .maybeSingle();
+  if (!session) throw new Error("Conversation not found");
 
   await awardProgress(db, userId, {
     xp: 40 + (session?.turns ?? 0) * 5,
