@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -30,7 +30,7 @@ function ProfilePage() {
 
   if (!user) return <div className="container-page py-12"><section className="surface-card mx-auto max-w-lg p-6 text-center"><h1 className="text-2xl font-semibold">Sign in to view your profile</h1><p className="mt-2 text-sm text-muted-foreground">Your learning settings are private to your Urinara account.</p><Button asChild className="mt-5"><Link to="/auth">Log in</Link></Button></section></div>;
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setSaving(true);
