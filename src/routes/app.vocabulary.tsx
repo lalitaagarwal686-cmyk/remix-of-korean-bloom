@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BookmarkPlus, ExternalLink, Loader2, Search, Sparkles, Volume2 } from "lucide-react";
@@ -68,8 +68,11 @@ function Page() {
       const r = await explain({ data: { term: t } });
       setResult(r);
       if (r.error) toast.error(r.error);
-    } catch {
-      toast.error("Please sign in to use the AI explainer.");
+    } catch (error) {
+      // Show the real reason (rate limit, server error…) instead of always blaming sign-in.
+      const message = error instanceof Error ? error.message : "";
+      const needsSignIn = !message || /unauthor|sign in|log in|auth/i.test(message);
+      toast.error(needsSignIn ? "Please sign in to use the AI explainer." : message);
     } finally {
       setLoading(false);
     }
@@ -276,26 +279,35 @@ function ResultCard({ r, onSave }: { r: WordExplanation; onSave: () => void }) {
 
 function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void }) {
   const [search, setSearch] = useState("");
+  const [debounced, setDebounced] = useState("");
+
+  // Wait for a short pause in typing before asking the database.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Search runs in Supabase (not in the browser), so it still works when the table grows
+  // far beyond the 1,000 rows a single request can return.
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["app-vocabulary-library"],
+    queryKey: ["app-vocabulary-library", debounced],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let request = supabase
         .from("vocabulary")
-        .select("id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi")
-        .order("hangul")
-        .limit(1000);
+        .select("id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi");
+      // Strip characters that have a special meaning in PostgREST filters.
+      const safe = debounced.replace(/[%,()*\\]/g, " ").trim();
+      if (safe) {
+        request = request.or(`hangul.ilike.%${safe}%,english.ilike.%${safe}%,hindi.ilike.%${safe}%`);
+      }
+      const { data, error } = await request.order("hangul").limit(200);
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
-  const term = search.trim().toLocaleLowerCase();
-  const rows = (data ?? []).filter((row) =>
-    !term ||
-    (row.hangul ?? "").toLocaleLowerCase().includes(term) ||
-    (row.english ?? "").toLocaleLowerCase().includes(term) ||
-    (row.hindi ?? "").toLocaleLowerCase().includes(term)
-  );
+  const rows = data ?? [];
 
   return (
     <section className="mt-8" aria-labelledby="vocabulary-library-heading">
@@ -303,7 +315,13 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
         <div>
           <h2 id="vocabulary-library-heading" className="font-display text-xl font-semibold">Your Korean vocabulary library</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {isLoading ? "Loading words from your curriculum…" : isError ? "Vocabulary could not be loaded." : `${data?.length ?? 0} words loaded from the curriculum`}
+            {isLoading
+              ? "Loading words from your curriculum…"
+              : isError
+                ? "Vocabulary could not be loaded."
+                : debounced
+                  ? `${rows.length} matching words${rows.length === 200 ? " (showing the first 200)" : ""}`
+                  : `Showing ${rows.length} words — search to find any word`}
           </p>
         </div>
         <Input
@@ -322,7 +340,7 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
         </div>
       ) : rows.length === 0 ? (
         <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">
-          {data?.length ? "No words match your search." : "No vocabulary rows were found in the connected Supabase table. Check that the vocabulary data import has been applied to this project."}
+          {debounced ? "No words match your search." : "No vocabulary rows were found in the connected Supabase table. Check that the vocabulary data import has been applied to this project."}
         </div>
       ) : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
