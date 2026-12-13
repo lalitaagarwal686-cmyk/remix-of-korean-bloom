@@ -325,7 +325,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
   await awardProgress(db, userId, {
     xp: 40 + (session?.turns ?? 0) * 5,
     coins: 10,
-    minutes: Math.max(1, Math.round(seconds / 60)),
+    minutes: Math.max(1, Math.round(verifiedSeconds / 60)),
   });
   await rebuildRecommendations(db, userId);
   return { overall };
