@@ -124,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="App bottom"
         className="fixed inset-x-0 bottom-0 z-40 glass pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="grid grid-cols-5 items-end">
+        <ul className="grid grid-cols-4 items-end">
           {mobileNav.map((tab) => {
             const active = pathname === tab.to;
             return (
