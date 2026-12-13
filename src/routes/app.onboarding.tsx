@@ -33,7 +33,7 @@ function Page() {
     </section> : null}
     <div className="mt-5 grid gap-3 sm:grid-cols-3">
       <article className="surface-card p-4"><h2 className="font-semibold">1. Learn</h2><p className="mt-2 text-sm text-muted-foreground">Start with a structured lesson and complete each step in order.</p><Button asChild className="mt-4 w-full"><Link to="/app/learn">Browse lessons</Link></Button></article>
-      <article className="surface-card p-4"><h2 className="font-semibold">2. Speak</h2><p className="mt-2 text-sm text-muted-foreground">Practise everyday Korean with your AI tutor and get feedback.</p><Button asChild className="mt-4 w-full"><Link to="/app/freetalk">Start speaking</Link></Button></article>
+      <article className="surface-card p-4"><h2 className="font-semibold">2. Speak</h2><p className="mt-2 text-sm text-muted-foreground">Practise everyday Korean with guided speaking activities and feedback.</p><Button asChild className="mt-4 w-full"><Link to="/app/speak">Start speaking</Link></Button></article>
       <article className="surface-card p-4"><h2 className="font-semibold">3. Review</h2><p className="mt-2 text-sm text-muted-foreground">Build vocabulary with saved words and spaced review.</p><Button asChild className="mt-4 w-full"><Link to="/app/vocabulary">Review vocabulary</Link></Button></article>
     </div>
     <p className="mt-4 text-xs text-muted-foreground">This page displays your saved settings and learning links. Profile editing and an adaptive placement assessment are not implemented here yet.</p>

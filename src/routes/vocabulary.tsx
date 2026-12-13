@@ -55,13 +55,12 @@ function VocabularyPage() {
   }, [text]);
   useEffect(() => setPage(0), [kind, level]);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["vocabulary", kind, level, q, page],
     queryFn: () => searchVocabulary({ kind, level, q, page }),
     placeholderData: keepPreviousData,
   });
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / 24));
-  const empty = !isLoading && (isError || (data?.total === 0 && !q && !level));
   const go = (patch: Search) => navigate({ search: (prev: Search) => ({ ...prev, ...patch }) });
 
   return (
@@ -104,15 +103,25 @@ function VocabularyPage() {
         aria-label="Search"
       />
 
-      {empty ? (
-        <p className="surface-card mt-8 p-6 text-sm text-muted-foreground">
-          The word list is being loaded. Please check back soon.
-        </p>
-      ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data?.rows.map((e) => <EntryCard key={e.id} entry={e} />)}
+      {isLoading && !data ? (
+        <p className="surface-card mt-8 p-6 text-sm text-muted-foreground">Loading vocabulary and grammar entries…</p>
+      ) : null}
+      {isError ? (
+        <div role="alert" className="surface-card mt-8 p-6 text-sm text-destructive">
+          <p>Could not load the vocabulary and grammar library: {error instanceof Error ? error.message : "Unknown database error"}</p>
+          <Button className="mt-3" size="sm" variant="outline" onClick={() => void refetch()}>Try again</Button>
         </div>
-      )}
+      ) : null}
+      {!isLoading && !isError && data?.rows.length === 0 ? (
+        <div className="surface-card mt-8 p-6 text-sm text-muted-foreground">
+          No {kind === "grammar" ? "grammar patterns" : "vocabulary words"} were found for this selection. Check that the curriculum seed migration has been applied to Supabase.
+        </div>
+      ) : null}
+      {data?.rows.length ? (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {data.rows.map((e) => <EntryCard key={e.id} entry={e} />)}
+        </div>
+      ) : null}
       {data && data.total === 0 && (q || level) ? (
         <p className="mt-6 text-sm text-muted-foreground">No matches. Try another search.</p>
       ) : null}

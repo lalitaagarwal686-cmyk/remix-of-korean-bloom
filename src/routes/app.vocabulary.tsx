@@ -289,7 +289,7 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
 
   // Search runs in Supabase (not in the browser), so it still works when the table grows
   // far beyond the 1,000 rows a single request can return.
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["app-vocabulary-library", debounced],
     queryFn: async () => {
       let request = supabase
@@ -336,7 +336,8 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
         <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">Loading vocabulary…</div>
       ) : isError ? (
         <div role="alert" className="surface-card mt-4 p-5 text-sm text-destructive">
-          Could not load vocabulary: {error instanceof Error ? error.message : "Unknown database error"}
+          <p>Could not load vocabulary: {error instanceof Error ? error.message : "Unknown database error"}</p>
+          <Button size="sm" variant="outline" className="mt-3" onClick={() => void refetch()}>Try again</Button>
         </div>
       ) : rows.length === 0 ? (
         <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">

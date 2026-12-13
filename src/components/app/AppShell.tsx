@@ -29,7 +29,6 @@ export const appNav = [
   { to: "/app/learn", label: "Learn", icon: GraduationCap },
   { to: "/app/speak", label: "Speak", icon: Mic },
   { to: "/app/scenarios", label: "Scenarios", icon: MessagesSquare },
-  { to: "/app/freetalk", label: "AI Tutor", icon: Sparkles },
   { to: "/app/shadowing", label: "Shadowing", icon: Repeat2 },
   { to: "/app/vocabulary", label: "Vocabulary", icon: BookMarked },
   { to: "/app/grammar", label: "Grammar", icon: Type },
@@ -44,7 +43,6 @@ export const appNav = [
 const mobileNav = [
   { to: "/app/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/app/learn", label: "Learn", icon: GraduationCap },
-  { to: "/app/freetalk", label: "AI Tutor", icon: Mic },
   { to: "/app/vocabulary", label: "Words", icon: BookMarked },
   { to: "/app/progress", label: "Progress", icon: Trophy },
 ] as const;
@@ -129,7 +127,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ul className="grid grid-cols-5 items-end">
           {mobileNav.map((tab) => {
             const active = pathname === tab.to;
-            const primary = tab.to === "/app/freetalk";
             return (
               <li key={tab.to} className="flex justify-center">
                 <Link
@@ -139,15 +136,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "grid place-items-center rounded-full transition-transform",
-                      primary
-                        ? "-mt-6 size-14 bg-primary text-primary-foreground shadow-glow"
-                        : "size-8",
-                    )}
-                  >
-                    <tab.icon className={primary ? "size-6" : "size-5"} aria-hidden />
+                  <span className="grid size-8 place-items-center rounded-full">
+                    <tab.icon className="size-5" aria-hidden />
                   </span>
                   {tab.label}
                 </Link>

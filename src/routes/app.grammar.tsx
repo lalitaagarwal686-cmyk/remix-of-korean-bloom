@@ -25,7 +25,7 @@ export const Route = createFileRoute("/app/grammar")({
 function Page() {
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("all");
-  const { data: topics, isLoading, isError, error } = useQuery(curriculumQueries.grammar());
+  const { data: topics, isLoading, isError, error, refetch } = useQuery(curriculumQueries.grammar());
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -62,7 +62,8 @@ function Page() {
           <div className="surface-card p-6 text-sm text-muted-foreground">Loading your grammar lessons…</div>
         ) : isError ? (
           <div role="alert" className="surface-card p-6 text-sm text-destructive">
-            Could not load grammar topics: {error instanceof Error ? error.message : "Unknown database error"}
+            <p>Could not load grammar topics: {error instanceof Error ? error.message : "Unknown database error"}</p>
+            <button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-current px-3 py-1.5">Try again</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="surface-card p-6 text-sm text-muted-foreground">
