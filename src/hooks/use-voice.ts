@@ -86,11 +86,15 @@ export function useMicLevel(active: boolean) {
     let ctx: AudioContext | null = null;
     let raf = 0;
     let cancelled = false;
+    setDenied(false);
 
     (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (cancelled) return;
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         ctx = new AudioContext();
         const source = ctx.createMediaStreamSource(stream);
         const analyser = ctx.createAnalyser();
@@ -163,6 +167,15 @@ export function useTutorVoice() {
     }
     setSpeaking(false);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    },
+    [],
+  );
 
   return { speak, speakSequence, cancel, speaking };
 }
