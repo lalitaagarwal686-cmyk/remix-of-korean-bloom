@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/profile")({
 
 function ProfilePage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: profile, isLoading, error } = useQuery({
     ...learnerQueries.profile(user?.id ?? ""),
     enabled: Boolean(user?.id),
@@ -45,6 +46,7 @@ function ProfilePage() {
         hintsEnabled: form.get("hintsEnabled") === "on",
         notificationsEnabled: form.get("notificationsEnabled") === "on",
       }});
+      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
       toast.success("Your study settings have been saved.");
     } catch {
       toast.error("Could not save your settings. Please try again.");
