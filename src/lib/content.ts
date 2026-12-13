@@ -60,7 +60,7 @@ export const courses: Course[] = [
     koreanTitle: "회화 연습실",
     level: "Intermediate",
     summary:
-      "Shadowing, role-play and AI speaking partners that score your pronunciation sentence by sentence.",
+      "Guided role-play and AI speaking practice with transcript-based language feedback.",
     lessons: 28,
     hours: 15,
     topik: "TOPIK II · Level 3",
@@ -72,7 +72,7 @@ export const courses: Course[] = [
     koreanTitle: "토픽 II 집중",
     level: "Upper-Int",
     summary:
-      "Timed mock tests, essay templates and listening strategy for a confident Level 4–5 attempt.",
+      "TOPIK study guidance, vocabulary review and structured preparation for Level 4–5 goals.",
     lessons: 22,
     hours: 20,
     topik: "TOPIK II · Level 4–5",
@@ -271,7 +271,7 @@ export const faqs = [
   },
   {
     q: "Will this prepare me for the TOPIK exam?",
-    a: "The TOPIK track covers I and II with timed mock papers, listening strategy, and 51/52/53/54 writing templates with model answers.",
+    a: "The TOPIK area currently provides preparation guidance and available practice categories. Full mock-paper question banks and model-answer sets are not available yet.",
   },
   {
     q: "How much time do I need each day?",
@@ -283,16 +283,16 @@ export const faqs = [
   },
   {
     q: "Can I try before paying?",
-    a: "The placement test, the first unit of every course, and daily practice are free to use for as long as you like.",
+    a: "You can explore public learning guides and sample practice activities. A placement test and complete course units are not currently available.",
   },
 ];
 
 export const learningPath = [
   {
     step: "01",
-    title: "Placement",
+    title: "Choose your starting level", 
     korean: "레벨 진단",
-    body: "A 6-minute adaptive test places you on the right rung — no guesswork, no repeating what you know.",
+    body: "Choose a beginner, intermediate or advanced starting point and adjust it as you learn.",
   },
   {
     step: "02",
@@ -304,13 +304,13 @@ export const learningPath = [
     step: "03",
     title: "Active recall",
     korean: "복습 알고리즘",
-    body: "Spaced repetition schedules every word and pattern so review arrives exactly before you forget.",
+    body: "Saved vocabulary uses a spaced-review schedule to bring words back for practice.",
   },
   {
     step: "04",
     title: "Real usage",
     korean: "실전 적용",
-    body: "AI role-plays, writing feedback and mock exams turn recognition into production you can rely on.",
+    body: "AI role-play and speaking practice help turn recognition into active Korean use.",
   },
 ];
 
