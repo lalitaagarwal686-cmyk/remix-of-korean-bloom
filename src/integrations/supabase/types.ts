@@ -1247,6 +1247,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      consume_ai_request: {
+        Args: {
+          p_operation: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       korean_level:
