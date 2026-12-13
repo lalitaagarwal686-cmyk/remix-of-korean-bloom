@@ -18,7 +18,7 @@ import {
   type VocabEntry,
 } from "@/lib/vocabulary";
 
-type Search = { kind?: Kind; level?: string };
+type Search = { kind?: Kind | undefined; level?: string | undefined };
 
 export const Route = createFileRoute("/vocabulary")({
   staticData: { sitemap: true },
