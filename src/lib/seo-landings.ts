@@ -196,7 +196,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "Start free, right now", to: "/learn" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/korean-learning-website",
@@ -226,7 +226,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "See how it works", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/beginner-korean-lessons",
@@ -286,7 +286,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "Browse Korean learning guides", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/interactive-korean-learning",
@@ -346,7 +346,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "Start your first lesson", to: "/learn" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/korean-classes-near-me",
