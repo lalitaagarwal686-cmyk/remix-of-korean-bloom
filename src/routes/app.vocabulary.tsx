@@ -281,7 +281,7 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
 
-  // Wait for a short pause in typing before asking the database.
+  // Wait briefly before filtering the built-in curriculum.
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search.trim()), 300);
     return () => clearTimeout(timer);
@@ -307,12 +307,10 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
           <h2 id="vocabulary-library-heading" className="font-display text-xl font-semibold">Your Korean vocabulary library</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {isLoading
-              ? "Loading words from your curriculum…"
-              : isError
-                ? "Vocabulary could not be loaded."
-                : debounced
-                  ? `${rows.length} matching words${rows.length === 200 ? " (showing the first 200)" : ""}`
-                  : `Showing ${rows.length} words — search to find any word`}
+              ? "Loading built-in vocabulary…"
+              : debounced
+                ? `${rows.length} matching words`
+                : `Showing ${rows.length} built-in words — search to find any word`}
           </p>
         </div>
         <Input
