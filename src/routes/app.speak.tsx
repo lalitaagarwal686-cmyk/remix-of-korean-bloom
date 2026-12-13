@@ -1,29 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/app/AppShell";
+import { VoiceConversation } from "@/components/app/VoiceConversation";
+import { useActiveTutor } from "@/lib/use-tutor";
 
 export const Route = createFileRoute("/app/speak")({
   staticData: { sitemap: false },
-  head: () => ({
-    meta: [
-      { title: "Speak — Urinara Academy" },
-      { name: "description", content: "Speak in Urinara Academy, the speaking-first AI Korean tutor for Indian learners." },
-      { property: "og:title", content: "Speak — Urinara Academy" },
-      { property: "og:description", content: "Speak in Urinara Academy, the speaking-first AI Korean tutor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Speaking practice — Urinara Academy" }] }),
   component: Page,
 });
 
 function Page() {
-  return (
-    <>
-      <PageHeader title="Speak" korean="말하기" description="This area is being wired to your live learning data." />
-      <div className="surface-card p-6 text-sm text-muted-foreground">
-        Coming up next: full Speak experience connected to your Urinara Academy account.
-      </div>
-    </>
-  );
+  const { tutorId, persona } = useActiveTutor();
+  return <>
+    <PageHeader title="Speaking practice" korean="말하기 연습" description="Start a guided Korean speaking session and receive feedback on your responses." />
+    <VoiceConversation kind="free_talk" tutorId={tutorId} tutor={persona} topic="Guided Korean speaking practice" title="Speaking practice" />
+  </>;
 }
