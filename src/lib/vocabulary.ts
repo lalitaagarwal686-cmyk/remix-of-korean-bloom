@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { LOCAL_GRAMMAR, LOCAL_VOCABULARY } from "@/lib/local-curriculum";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Sense = { ko: string; en: string; en_def: string; ex: string[] };
@@ -113,41 +113,46 @@ export async function searchVocabulary(opts: {
   pageSize?: number;
 }) {
   const size = opts.pageSize ?? 24;
+  const term = (opts.q ?? "").normalize("NFC").trim().toLocaleLowerCase();
+
+  const rows: VocabEntry[] = opts.kind === "grammar"
+    ? LOCAL_GRAMMAR.map((row) => ({
+        id: row.id,
+        word: row.pattern,
+        pos: "Grammar",
+        level: row.level,
+        unit: "Grammar",
+        category: row.speech_level,
+        hanja: null,
+        pronunciation: row.example_romanization,
+        audio_url: null,
+        english: row.meaning,
+        hindi: row.explanation_hi,
+        senses: [{ ko: row.example_ko, en: row.meaning, en_def: row.explanation_en, ex: [row.example_ko] }],
+      }))
+    : LOCAL_VOCABULARY.map((row, index) => ({
+        id: `local-vocab-${index + 1}`,
+        word: row[0],
+        pos: row[5],
+        level: row[4],
+        unit: null,
+        category: row[6],
+        hanja: null,
+        pronunciation: row[1],
+        audio_url: null,
+        english: row[2],
+        hindi: row[3],
+        senses: [{ ko: row[7], en: row[8], en_def: row[8], ex: [row[7]] }],
+      }));
+
+  const filtered = rows.filter((row) => {
+    const matchesLevel = !opts.level || row.level === opts.level;
+    const haystack = [row.word, row.english, row.hindi, row.senses[0]?.ko, row.senses[0]?.en_def]
+      .filter(Boolean).join(" ").toLocaleLowerCase();
+    return matchesLevel && (!term || haystack.includes(term));
+  });
   const from = opts.page * size;
-  const to = from + size - 1;
-  const term = (opts.q ?? "")
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N}\s\-']/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (opts.kind === "grammar") {
-    let query = supabase.from("grammar_topics").select(GRAMMAR_COLUMNS, { count: "exact" });
-    if (opts.level) query = query.eq("level", opts.level as KoreanLevel);
-    if (term) {
-      query = query.or(
-        `pattern.ilike.%${term}%,meaning.ilike.%${term}%,explanation_en.ilike.%${term}%,explanation_hi.ilike.%${term}%`,
-      );
-    }
-    const { data, count, error } = await query
-      .order("sort_order")
-      .range(from, to);
-    if (error) throw error;
-    return { rows: (data ?? []).map((row) => fromGrammar(row)), total: count ?? 0 };
-  }
-
-  let query = supabase.from("vocabulary").select(WORD_COLUMNS, { count: "exact" });
-  if (opts.level) query = query.eq("level", opts.level as KoreanLevel);
-  if (term) {
-    query = query.or(
-      `hangul.ilike.%${term}%,english.ilike.%${term}%,hindi.ilike.%${term}%`,
-    );
-  }
-  const { data, count, error } = await query
-    .order("hangul")
-    .range(from, to);
-  if (error) throw error;
-  return { rows: (data ?? []).map((row) => fromWord(row)), total: count ?? 0 };
+  return { rows: filtered.slice(from, from + size), total: filtered.length };
 }
 
 export function shuffle<T>(items: T[]): T[] {
