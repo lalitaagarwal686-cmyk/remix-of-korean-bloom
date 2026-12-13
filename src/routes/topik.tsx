@@ -22,16 +22,16 @@ export const Route = createFileRoute("/topik")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "TOPIK Preparation & Free Placement Test | Urinara Academy Korean" },
+      { title: "TOPIK Preparation | Urinara Academy Korean" },
       {
         name: "description",
         content:
-          "Prepare for TOPIK I and TOPIK II with timed mock papers, listening strategy and writing templates. Start with a free six-minute placement test.",
+          "Explore TOPIK I and TOPIK II study guidance and available practice categories.",
       },
-      { property: "og:title", content: "TOPIK Preparation & Free Placement Test | Urinara Academy" },
+      { property: "og:title", content: "TOPIK Preparation | Urinara Academy" },
       {
         property: "og:description",
-        content: "Timed TOPIK mocks, writing templates and a free placement test for Korean learners.",
+        content: "TOPIK study guidance and practice categories for Korean learners.",
       },
     ],
   }),
