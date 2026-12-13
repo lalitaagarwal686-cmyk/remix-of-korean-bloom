@@ -131,6 +131,13 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .maybeSingle();
   if (sessionError) throw new Error("Could not load conversation");
   if (!session) throw new Error("Conversation not found or already ended");
+  if (!userText.trim()) throw new Error("A learner response is required");
+
+  const { data: turnAllowed, error: turnLimitError } = await db.rpc("consume_ai_request", {
+    p_operation: "tutor_turn",
+  });
+  if (turnLimitError) throw new Error("Could not verify tutor request limit");
+  if (!turnAllowed) throw new Error("Too many tutor messages. Please wait a minute.");
 
   if (userText.trim()) {
     const { error: userMessageError } = await db.from("conversation_messages").insert({
@@ -235,13 +242,12 @@ export async function scoreAttempt(
     if (!ownedSession) throw new Error("Conversation not found");
   }
 
-  const { count: recentAttempts, error: rateLimitError } = await db
-    .from("speaking_attempts")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("created_at", new Date(Date.now() - 60_000).toISOString());
-  if (rateLimitError) throw new Error("Could not verify speaking attempt rate limit");
-  if ((recentAttempts ?? 0) >= 12) throw new Error("Please wait a minute before more speaking attempts");
+  const { data: pronunciationAllowed, error: pronunciationLimitError } = await db.rpc(
+    "consume_ai_request",
+    { p_operation: "pronunciation" },
+  );
+  if (pronunciationLimitError) throw new Error("Could not verify speaking attempt rate limit");
+  if (!pronunciationAllowed) throw new Error("Please wait a minute before more speaking attempts");
 
   const result = await analyzePronunciation(input.targetText, input.transcript);
 
