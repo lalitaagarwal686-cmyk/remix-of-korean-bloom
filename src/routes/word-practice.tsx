@@ -18,7 +18,7 @@ import {
 } from "@/lib/vocabulary";
 import { saveProgress } from "@/lib/vocabulary-progress";
 
-type Search = { kind?: Kind; level?: string };
+type Search = { kind?: Kind | undefined; level?: string | undefined };
 type Mode = "flash" | "quiz" | "speak" | "sentence";
 
 export const Route = createFileRoute("/word-practice")({
@@ -103,18 +103,18 @@ function Flash({ cards }: { cards: VocabEntry[] }) {
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState(0);
   const card = cards[i];
-  const next = (gotIt: boolean) => {
-    void saveProgress(card.id, gotIt);
-    if (gotIt) setKnown((k) => k + 1);
-    setFlipped(false);
-    setI((n) => n + 1);
-  };
   if (!card)
     return (
       <div className="surface-card p-6 text-center">
         <p className="text-lg font-semibold">Done! You knew {known} of {cards.length}.</p>
       </div>
     );
+  const next = (gotIt: boolean) => {
+    void saveProgress(card.id, gotIt);
+    if (gotIt) setKnown((k) => k + 1);
+    setFlipped(false);
+    setI((n) => n + 1);
+  };
   return (
     <div className="mx-auto max-w-md">
       <p className="mb-2 text-xs text-muted-foreground">Card {i + 1} of {cards.length}</p>
