@@ -165,7 +165,7 @@ export const updateLearnerSettings = createServerFn({ method: "POST" })
       dailyGoalMinutes: z.number().int().min(5).max(180),
       explanationLanguage: z.enum(["en", "hi"]),
       speechSpeed: z.enum(["slow", "normal", "fast"]),
-      reminderTime: z.string().regex(/^(?:[01]\\d|2[0-3]):[0-5]\\d$/),
+      reminderTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
       hintsEnabled: z.boolean(),
       notificationsEnabled: z.boolean(),
     }).parse(input),
