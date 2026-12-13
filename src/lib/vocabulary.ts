@@ -107,7 +107,7 @@ function fromGrammar(row: {
 
 export async function searchVocabulary(opts: {
   kind: Kind;
-  level?: string;
+  level?: string | undefined;
   q?: string;
   page: number;
   pageSize?: number;
