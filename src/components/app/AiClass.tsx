@@ -98,11 +98,11 @@ export function AiClass({ tutor, tutorId }: { tutor: TutorPersona; tutorId: stri
       const line: Line = {
         role: "tutor",
         ko: t.contentKo,
-        en: t.contentEn,
-        romanization: t.romanization,
-        hintEn: t.hintEn,
-        hintHi: t.hintHi,
-        breakdown: t.breakdown,
+        ...(t.contentEn !== undefined ? { en: t.contentEn } : {}),
+        ...(t.romanization !== undefined ? { romanization: t.romanization } : {}),
+        ...(t.hintEn !== undefined ? { hintEn: t.hintEn } : {}),
+        ...(t.hintHi !== undefined ? { hintHi: t.hintHi } : {}),
+        ...(t.breakdown !== undefined ? { breakdown: t.breakdown } : {}),
       };
       setDemo(Boolean(t.demoMode));
       setLines((all) => [...all, line]);
