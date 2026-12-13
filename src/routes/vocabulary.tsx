@@ -32,7 +32,7 @@ export const Route = createFileRoute("/vocabulary")({
       {
         name: "description",
         content:
-          "Search more than 50,000 Korean words and grammar expressions by level, with English meanings, example sentences and speaking practice.",
+          "Search Korean vocabulary and grammar by level, with available meanings, example sentences and speaking practice.",
       },
     ],
   }),
