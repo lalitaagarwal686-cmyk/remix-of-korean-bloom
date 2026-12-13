@@ -37,7 +37,7 @@ function Page() {
         {days.isLoading ? <p className="mt-3 text-sm text-muted-foreground">Loading activity…</p> : null}
         {!days.isLoading && !days.data?.length ? <p className="mt-3 text-sm text-muted-foreground">Your activity will appear here after your first lesson or practice session.</p> : null}
         <ul className="mt-3 divide-y divide-border">
-          {(days.data ?? []).slice(0, 14).map((day) => <li key={day.day} className="flex justify-between py-2 text-sm"><span>{day.day}</span><span>{day.minutes} min · {day.xp_earned} XP</span></li>)}
+          {(days.data ?? []).slice(0, 14).map((day) => <li key={day.day} className="flex justify-between py-2 text-sm"><span>{day.day}</span><span>{day.minutes} min · {day.xp} XP</span></li>)}
         </ul>
       </section>
     </>
