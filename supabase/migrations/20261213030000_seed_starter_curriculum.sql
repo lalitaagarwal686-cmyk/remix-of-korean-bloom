@@ -23,11 +23,11 @@ values
   ('urinara-v017','좋다','jota','To be good','अच्छा होना','beginner','adjective','feelings','오늘 날씨가 좋아요.','The weather is nice today.','आज मौसम अच्छा है।'),
   ('urinara-v018','크다','keuda','To be big','बड़ा होना','beginner','adjective','descriptions','우리 학교는 커요.','Our school is big.','हमारा स्कूल बड़ा है।'),
   ('urinara-v019','작다','jakda','To be small','छोटा होना','beginner','adjective','descriptions','이 가방은 작아요.','This bag is small.','यह बैग छोटा है।'),
-  ('urinara-v020','오늘',' 오늘','Today','आज','beginner','noun','time','오늘은 월요일이에요.','Today is Monday.','आज सोमवार है।'),
+  ('urinara-v020','오늘','oneul','Today','आज','beginner','noun','time','오늘은 월요일이에요.','Today is Monday.','आज सोमवार है।'),
   ('urinara-v021','내일','naeil','Tomorrow','कल (आने वाला)','beginner','noun','time','내일 친구를 만나요.','I will meet a friend tomorrow.','मैं कल दोस्त से मिलूँगी।'),
   ('urinara-v022','시간','sigan','Time','समय','topik_i','noun','time','시간이 없어요.','I do not have time.','मेरे पास समय नहीं है।'),
   ('urinara-v023','공부하다','gongbuhada','To study','पढ़ाई करना','beginner','verb','study','매일 한국어를 공부해요.','I study Korean every day.','मैं हर दिन कोरियाई पढ़ती हूँ।'),
-  ('urinara-v024','준비하다','junbihada','To prepare','तैयारी करना','topik_i','verb','daily life','시험을 준비해요.','I prepare for the exam.','मैं परीक्षा की तैयारी करती हूँ。')
+  ('urinara-v024','준비하다','junbihada','To prepare','तैयारी करना','topik_i','verb','daily life','시험을 준비해요.','I prepare for the exam.','मैं परीक्षा की तैयारी करती हूँ।')
 on conflict (id) do nothing;
 
 -- Keep public dictionary/grammar reading available to both visitors and learners.
