@@ -437,28 +437,40 @@ export async function upsertLessonStep(db: Db, userId: string, lessonId: string,
 
 /** Spaced review: mastered words move further out, forgotten words come back fast. */
 export async function applyReview(db: Db, userId: string, id: string, correct: boolean) {
-  const { data: row } = await db
+  const { data: row, error: readError } = await db
     .from("user_vocabulary")
-    .select("mastery, review_count, correct_count")
+    .select("mastery, review_count, correct_count, due_at")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
-  if (!row) return { ok: false };
+  if (readError) throw new Error("Could not load saved vocabulary progress");
+  if (!row) return { ok: false, reason: "word_not_found" as const };
+
+  const now = new Date();
+  const nowIso = now.toISOString();
+  if (new Date(row.due_at).getTime() > now.getTime()) {
+    return { ok: false, reason: "not_due" as const };
+  }
 
   const mastery = Math.max(0, Math.min(5, (row.mastery ?? 0) + (correct ? 1 : -1)));
   const intervals = [0.25, 1, 3, 7, 16, 35];
   const days = intervals[mastery] ?? 1;
-  await db
+  const { data: updated, error: updateError } = await db
     .from("user_vocabulary")
     .update({
       mastery,
       review_count: (row.review_count ?? 0) + 1,
       correct_count: (row.correct_count ?? 0) + (correct ? 1 : 0),
-      last_reviewed_at: new Date().toISOString(),
-      due_at: new Date(Date.now() + days * 86400000).toISOString(),
+      last_reviewed_at: nowIso,
+      due_at: new Date(now.getTime() + days * 86400000).toISOString(),
     })
     .eq("id", id)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .lte("due_at", nowIso)
+    .select("id")
+    .maybeSingle();
+  if (updateError) throw new Error("Could not save vocabulary review");
+  if (!updated) return { ok: false, reason: "already_reviewed" as const };
 
   await awardProgress(db, userId, { xp: correct ? 5 : 2, words: 1 });
   return { ok: true, mastery };
