@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { LOCAL_GRAMMAR, LOCAL_VOCABULARY } from "@/lib/local-curriculum";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -64,24 +65,17 @@ export const curriculumQueries = {
   vocabulary: () =>
     queryOptions({
       queryKey: ["vocabulary"],
-      queryFn: async () => {
-        const { data, error } = await supabase.from("vocabulary").select("*").order("hangul");
-        if (error) throw error;
-        return data;
-      },
+      queryFn: async () => LOCAL_VOCABULARY.map((row, index) => ({
+        id: `local-vocab-${index + 1}`, hangul: row[0], romanization: row[1],
+        english: row[2], hindi: row[3], level: row[4], part_of_speech: row[5],
+        category: row[6], example_ko: row[7], example_en: row[8], example_hi: row[9],
+      })),
       staleTime: 5 * 60_000,
     }),
   grammar: () =>
     queryOptions({
       queryKey: ["grammar"],
-      queryFn: async () => {
-        const { data, error } = await supabase
-          .from("grammar_topics")
-          .select("*")
-          .order("sort_order");
-        if (error) throw error;
-        return data;
-      },
+      queryFn: async () => [...LOCAL_GRAMMAR],
       staleTime: 5 * 60_000,
     }),
   topik: () =>
