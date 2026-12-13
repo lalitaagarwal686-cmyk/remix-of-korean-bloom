@@ -57,7 +57,6 @@ export async function createSession(
   const { data: quotaConsumed, error: quotaError } = await db.rpc("consume_ai_conversation", {
     p_usage_date: today(),
     p_daily_limit: FREE_DAILY_AI_CONVERSATIONS,
-    p_unlimited: entitlement.plan === "premium",
   });
   if (quotaError) throw new Error("Could not verify daily AI conversation quota");
   if (!quotaConsumed) {
