@@ -55,6 +55,12 @@ export async function createSession(
     return { error: "limit_reached" as const, entitlement, session: null, opening: null };
   }
 
+  const { data: startAllowed, error: startLimitError } = await db.rpc("consume_ai_request", {
+    p_operation: "tutor_start",
+  });
+  if (startLimitError) throw new Error("Could not verify tutor session request limit");
+  if (!startAllowed) throw new Error("Too many tutor sessions. Please wait a minute.");
+
   const { data: scenario } = input.scenarioId
     ? await db.from("scenarios").select("*").eq("id", input.scenarioId).maybeSingle()
     : { data: null };
