@@ -292,9 +292,9 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
   const term = search.trim().toLocaleLowerCase();
   const rows = (data ?? []).filter((row) =>
     !term ||
-    row.hangul.toLocaleLowerCase().includes(term) ||
-    row.english.toLocaleLowerCase().includes(term) ||
-    row.hindi.toLocaleLowerCase().includes(term)
+    (row.hangul ?? "").toLocaleLowerCase().includes(term) ||
+    (row.english ?? "").toLocaleLowerCase().includes(term) ||
+    (row.hindi ?? "").toLocaleLowerCase().includes(term)
   );
 
   return (
@@ -331,12 +331,12 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-kr text-2xl font-semibold">{row.hangul}</p>
-                  <p className="text-xs text-muted-foreground">{row.romanization} · {row.part_of_speech}</p>
+                  <p className="text-xs text-muted-foreground">{row.romanization ?? ""} · {row.part_of_speech ?? ""}</p>
                 </div>
-                <Badge variant="secondary">{row.level.replace(/_/g, " ")}</Badge>
+                <Badge variant="secondary">{(row.level ?? "unlisted").replace(/_/g, " ")}</Badge>
               </div>
-              <p className="mt-3 text-sm font-medium">{row.english}</p>
-              <p className="mt-1 text-sm text-muted-foreground">हिंदी: {row.hindi}</p>
+              <p className="mt-3 text-sm font-medium">{row.english ?? "Meaning not added yet"}</p>
+              <p className="mt-1 text-sm text-muted-foreground">हिंदी: {row.hindi ?? "अर्थ उपलब्ध नहीं"}</p>
               {row.example_ko ? (
                 <div className="mt-3 rounded-lg bg-secondary/70 p-3">
                   <p className="font-kr text-sm">{row.example_ko}</p>
