@@ -41,7 +41,8 @@ function demo(term: string, error?: string): WordExplanation {
 }
 
 export async function explainTerm(term: string): Promise<WordExplanation> {
-  const key = process.env["LOVABLE_API_KEY"];
+  // GEMINI_API_KEY (Google AI Studio) is preferred; LOVABLE_API_KEY is the fallback.
+  const key = process.env["GEMINI_API_KEY"] ?? process.env["LOVABLE_API_KEY"];
   if (!key) return demo(term);
   const system =
     "You are a Korean lexicographer and TOPIK examiner teaching Indian learners (English + Hindi). " +
