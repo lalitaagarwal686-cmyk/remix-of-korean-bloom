@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      vocabulary_progress: {
+        Row: {
+          box: number
+          entry_id: string
+          next_review: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          box?: number
+          entry_id: string
+          next_review?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          box?: number
+          entry_id?: string
+          next_review?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           conversations_started: number
