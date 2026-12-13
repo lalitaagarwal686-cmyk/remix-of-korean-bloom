@@ -1,5 +1,5 @@
 import { LOCAL_GRAMMAR, LOCAL_VOCABULARY } from "@/lib/local-curriculum";
-import type { Database } from "@/integrations/supabase/types";
+
 
 export type Sense = { ko: string; en: string; en_def: string; ex: string[] };
 export type VocabEntry = {
@@ -17,7 +17,7 @@ export type VocabEntry = {
   hindi: string | null;
 };
 export type Kind = "words" | "grammar";
-type KoreanLevel = Database["public"]["Enums"]["korean_level"];
+type KoreanLevel = "beginner" | "topik_i" | "intermediate" | "topik_ii" | "advanced";
 
 export const LEVELS: { value: KoreanLevel; label: string }[] = [
   { value: "beginner", label: "Beginner" },
@@ -31,7 +31,7 @@ export const levelLabel = (v?: string | null) =>
   LEVELS.find((l) => l.value === v)?.label ?? "Unlisted";
 
 export const SOURCE_CREDIT =
-  "Korean vocabulary and grammar curriculum in the connected Urinara Academy database.";
+  "Original Korean vocabulary and grammar starter curriculum included with Urinara Academy.";
 
 const WORD_COLUMNS =
   "id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi";
