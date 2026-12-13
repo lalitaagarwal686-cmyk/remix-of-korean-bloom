@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/AppShell";
 import { useAuth } from "@/lib/auth";
 import { learnerQueries } from "@/lib/queries";
@@ -32,7 +33,7 @@ function Page() {
             <div><dt className="text-muted-foreground">Streak</dt><dd className="mt-1 font-medium">{profile.streak_days} days</dd></div>
             <div><dt className="text-muted-foreground">Total XP</dt><dd className="mt-1 font-medium">{profile.xp}</dd></div>
           </dl>
-          <p className="mt-5 text-xs text-muted-foreground">Profile editing is not enabled yet; these values are read directly from your saved account profile.</p>
+          <Button asChild className="mt-5"><Link to="/profile">Edit study settings</Link></Button>
         </section>
       ) : null}
     </>
