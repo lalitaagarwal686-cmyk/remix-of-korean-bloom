@@ -29,37 +29,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let unsubscribe: (() => void) | undefined;
+
     setLoading(true);
     setAuthError(null);
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (!active) return;
-      setSession(next);
-      setAuthError(null);
-      setLoading(false);
-    });
-
-    void supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
+    try {
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
         if (!active) return;
-        if (error) throw error;
-        setSession(data.session);
+        setSession(next);
         setAuthError(null);
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        console.error("Could not restore the Supabase session", error);
-        setSession(null);
-        setAuthError("We couldn't restore your sign-in session. Check your connection and try again.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
+      unsubscribe = () => sub.subscription.unsubscribe();
+
+      void supabase.auth
+        .getSession()
+        .then(({ data, error }) => {
+          if (!active) return;
+          if (error) throw error;
+          setSession(data.session);
+          setAuthError(null);
+        })
+        .catch((error: unknown) => {
+          if (!active) return;
+          console.error("Could not restore the Supabase session", error);
+          setSession(null);
+          setAuthError(
+            "We couldn't restore your sign-in session. Check your connection and try again.",
+          );
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    } catch (error) {
+      // Supabase client creation can fail synchronously when deployment
+      // environment variables are missing or malformed. Surface a retryable
+      // state instead of leaving the workspace spinner running forever.
+      console.error("Could not initialize Supabase authentication", error);
+      setSession(null);
+      setAuthError(
+        "Sign-in is temporarily unavailable. Please check the connection and try again.",
+      );
+      setLoading(false);
+    }
 
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [retryKey]);
 
