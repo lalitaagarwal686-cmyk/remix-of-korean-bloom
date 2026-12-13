@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileText, Headphones, PenLine, Timer } from "lucide-react";
+import { FileText, Headphones, PenLine, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -64,11 +64,11 @@ function TopikPage() {
           className="max-w-3xl"
           eyebrow="TOPIK track"
           korean="토픽"
-          title="Exam preparation that respects the clock"
-          description="Everything is timed the way the real paper is timed, so exam day feels like another Tuesday."
+          title="Build your TOPIK exam skills"
+          description="Explore listening, reading and writing strategies. Full mock-paper question banks will be added when the exam content is published."
         />
         <div className="mt-8 flex flex-wrap gap-3">
-          <PlacementDialog />
+          <Button asChild size="lg" className="min-h-12"><Link to="/app/topik">Explore TOPIK categories</Link></Button>
           <Button asChild variant="outline" size="lg" className="min-h-12">
             <Link to="/courses">See TOPIK courses</Link>
           </Button>
@@ -95,7 +95,7 @@ function TopikPage() {
           className="max-w-2xl"
           eyebrow="Mock papers"
           korean="모의고사"
-          title="Full-length papers with weak-area reports"
+          title="Mock paper question banks"
         />
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {papers.map((p, i) => (
@@ -112,7 +112,7 @@ function TopikPage() {
               <p className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <Timer className="size-3.5" aria-hidden="true" /> {p.minutes} minutes
               </p>
-              <Button className="mt-4 min-h-11 w-full">Start timed mock</Button>
+              <p className="mt-4 rounded-lg bg-secondary/60 p-3 text-xs text-muted-foreground">Question bank not published yet — this mock is not currently playable.</p>
             </Reveal>
           ))}
         </ul>
