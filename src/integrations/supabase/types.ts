@@ -1246,7 +1246,6 @@ export type Database = {
       consume_ai_conversation: {
         Args: {
           p_daily_limit: number
-          p_unlimited?: boolean
           p_usage_date: string
         }
         Returns: boolean
