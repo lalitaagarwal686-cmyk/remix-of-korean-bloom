@@ -38,11 +38,11 @@ function CoursesPage() {
         eyebrow="Courses"
         korean="강좌"
         title="Pick the rung that matches where you actually are"
-        description="Not sure? Take the six-minute placement test and we will choose for you."
+        description="Not sure where to begin? Choose a level based on your current Korean experience."
       />
       <div className="mt-6">
         <Button asChild variant="outline" className="min-h-11">
-          <Link to="/topik">Take placement test</Link>
+          <Link to="/topik">Explore TOPIK guidance</Link>
         </Button>
       </div>
 
