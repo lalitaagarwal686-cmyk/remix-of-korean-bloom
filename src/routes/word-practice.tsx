@@ -24,8 +24,8 @@ type Mode = "flash" | "quiz" | "speak" | "sentence";
 export const Route = createFileRoute("/word-practice")({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): Search => ({
-    kind: s.kind === "grammar" ? "grammar" : "words",
-    level: typeof s.level === "string" && s.level ? s.level : undefined,
+    kind: s["kind"] === "grammar" ? "grammar" : "words",
+    level: typeof s["level"] === "string" && s["level"] ? s["level"] : undefined,
   }),
   head: () => ({
     meta: [{ title: "Korean Word Practice — Flashcards, Quiz & Speaking | Urinara Academy" }],
