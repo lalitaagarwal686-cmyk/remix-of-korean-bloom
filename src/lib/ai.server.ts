@@ -18,8 +18,9 @@ const SPEED_HINT: Record<string, string> = {
   native: "Use fully natural native Korean including contractions.",
 };
 
+// GEMINI_API_KEY (Google AI Studio) is preferred; LOVABLE_API_KEY (Lovable credits) is the fallback.
 function apiKey(): string | null {
-  return process.env["LOVABLE_API_KEY"] ?? null;
+  return process.env["GEMINI_API_KEY"] ?? process.env["LOVABLE_API_KEY"] ?? null;
 }
 
 function parseJson<T>(text: string): T | null {
