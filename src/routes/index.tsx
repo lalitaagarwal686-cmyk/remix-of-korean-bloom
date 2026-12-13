@@ -5,11 +5,14 @@ import {
   Brain,
   CheckCircle2,
   Headphones,
+  Languages,
   Mic,
   PenLine,
   Sparkles,
   Volume2,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import heroImage from "@/assets/hero-korean.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,16 +24,8 @@ import {
 } from "@/components/ui/accordion";
 import { Section, SectionHeading } from "@/components/Section";
 import { Reveal } from "@/components/Reveal";
-import { WordCard } from "@/components/learning";
 import { StreakStrip } from "@/components/StreakStrip";
-import {
-  courses,
-  faqs,
-  grammarPoints,
-  hangulLetters,
-  learningPath,
-  words,
-} from "@/lib/content";
+import { courses, faqs, grammarPoints, learningPath } from "@/lib/content";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -63,8 +58,7 @@ function Home() {
       <Hero />
       <PathSection />
       <LevelsSection />
-      <HangulSection />
-      <VocabSection />
+      <ExploreSection />
       <GrammarSection />
       <SpeakingSection />
       <TopikSection />
@@ -114,6 +108,8 @@ function Hero() {
               alt="A quiet Korean study desk with celadon vases, ink brushes and urinara paper at golden hour"
               width={1280}
               height={960}
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           </div>
@@ -202,57 +198,80 @@ function LevelsSection() {
   );
 }
 
-function HangulSection() {
+function ExploreCard({
+  icon: Icon,
+  title,
+  korean,
+  body,
+  delay,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  korean: string;
+  body: string;
+  delay: number;
+  children: ReactNode;
+}) {
   return (
-    <Section id="hangul">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
-        <SectionHeading
-          align="left"
-          eyebrow="Hangul foundations"
-          korean="한글"
-          title="The alphabet takes days, not months"
-          description="Hangul was designed to be learnable. Stroke-order animations, sound comparisons with Hindi and English, and syllable-block drills get you reading real signs within a week."
-          className="max-w-none"
-        />
-        <Reveal delay={100} className="surface-card p-5 sm:p-7">
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-            {hangulLetters.map((letter) => (
-              <li
-                key={letter.char}
-                className="rounded-xl border border-border bg-secondary/60 p-3 text-center"
-              >
-                <span className="font-kr text-2xl font-semibold">{letter.char}</span>
-                <p className="mt-1 text-xs font-medium">{letter.sound}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-                  {letter.tip}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <Button asChild className="mt-6 min-h-11 w-full sm:w-auto">
-            <Link to="/learn">Practice Hangul</Link>
-          </Button>
-        </Reveal>
-      </div>
-    </Section>
+    <Reveal delay={delay} className="surface-card hover-lift flex flex-col p-6">
+      <span className="grid size-11 place-items-center rounded-xl bg-primary-soft text-primary">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <h3 className="mt-4 text-lg font-semibold">
+        {title} <span className="font-kr text-sm text-muted-foreground">{korean}</span>
+      </h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
+      <div className="mt-5">{children}</div>
+    </Reveal>
   );
 }
 
-function VocabSection() {
+function ExploreSection() {
   return (
-    <Section id="vocabulary" tone="muted">
+    <Section id="explore">
       <SectionHeading
-        eyebrow="Vocabulary"
-        korean="어휘"
-        title="Words you will actually use, with meaning in two languages"
-        description="Every card carries pronunciation, English and Hindi meaning, and a natural example sentence."
+        eyebrow="Start here"
+        korean="시작"
+        title="Letters, words and grammar — pick where to begin"
+        description="Each one opens its own page, with lessons, search, flashcards, quizzes and speaking practice."
       />
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {words.slice(0, 6).map((word, i) => (
-          <Reveal key={word.hangul} delay={i * 60}>
-            <WordCard word={word} />
-          </Reveal>
-        ))}
+      <div className="mt-12 grid gap-5 sm:grid-cols-3">
+        <ExploreCard
+          icon={PenLine}
+          title="Hangul"
+          korean="한글"
+          body="Learn every letter and its sound, then practise reading syllables."
+          delay={0}
+        >
+          <Button asChild className="min-h-11 w-full">
+            <Link to="/learn">Practice Hangul</Link>
+          </Button>
+        </ExploreCard>
+        <ExploreCard
+          icon={BookOpen}
+          title="Vocabulary"
+          korean="어휘"
+          body="Browse more than 50,000 words by level, with meanings, example sentences, flashcards and speaking practice."
+          delay={80}
+        >
+          <Button asChild className="min-h-11 w-full">
+            <Link to="/vocabulary">Browse vocabulary</Link>
+          </Button>
+        </ExploreCard>
+        <ExploreCard
+          icon={Languages}
+          title="Grammar"
+          korean="문법"
+          body="Look up grammar patterns and expressions, then practise them in real sentences."
+          delay={160}
+        >
+          <Button asChild className="min-h-11 w-full">
+            <Link to="/vocabulary" search={{ kind: "grammar" }}>
+              Browse grammar
+            </Link>
+          </Button>
+        </ExploreCard>
       </div>
     </Section>
   );
@@ -260,7 +279,7 @@ function VocabSection() {
 
 function GrammarSection() {
   return (
-    <Section id="grammar">
+    <Section id="grammar" tone="muted">
       <SectionHeading
         eyebrow="Grammar"
         korean="문법"
@@ -282,6 +301,13 @@ function GrammarSection() {
           </Reveal>
         ))}
       </div>
+      <Reveal className="mt-8 text-center">
+        <Button asChild size="lg" variant="outline" className="min-h-12">
+          <Link to="/vocabulary" search={{ kind: "grammar" }}>
+            Browse all grammar
+          </Link>
+        </Button>
+      </Reveal>
     </Section>
   );
 }
@@ -305,7 +331,7 @@ function SpeakingSection() {
     },
   ];
   return (
-    <Section id="practice" tone="muted">
+    <Section id="practice">
       <SectionHeading
         eyebrow="Practice"
         korean="연습"
@@ -323,9 +349,12 @@ function SpeakingSection() {
           </Reveal>
         ))}
       </div>
-      <Reveal className="mt-8 text-center">
+      <Reveal className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Button asChild size="lg" className="min-h-12">
           <Link to="/practice">Open practice hub</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="min-h-12">
+          <Link to="/word-practice">Word flashcards &amp; quiz</Link>
         </Button>
       </Reveal>
     </Section>
@@ -334,7 +363,7 @@ function SpeakingSection() {
 
 function TopikSection() {
   return (
-    <Section id="topik">
+    <Section id="topik" tone="muted">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
         <SectionHeading
           align="left"
@@ -369,7 +398,7 @@ function TopikSection() {
 
 function AiSection() {
   return (
-    <Section tone="muted">
+    <Section>
       <SectionHeading
         eyebrow="AI practice"
         korean="AI 연습"
@@ -396,7 +425,7 @@ function AiSection() {
 
 function DashboardPreview() {
   return (
-    <Section id="progress">
+    <Section id="progress" tone="muted">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
         <SectionHeading
           align="left"
@@ -425,7 +454,7 @@ function ProcessSection() {
     { t: "Prove", b: "Monthly checkpoints and mock exams confirm real progress." },
   ];
   return (
-    <Section tone="muted">
+    <Section>
       <SectionHeading
         eyebrow="How it works"
         korean="학습 과정"

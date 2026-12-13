@@ -4,6 +4,7 @@ import {
   BookOpen,
   GraduationCap,
   Home,
+  Languages,
   Menu,
   Mic,
   Sparkles,
@@ -20,6 +21,7 @@ export const navItems = [
   { to: "/", label: "Home", icon: Home },
   { to: "/courses", label: "Courses", icon: BookOpen },
   { to: "/learn", label: "Learn", icon: GraduationCap },
+  { to: "/vocabulary", label: "Vocabulary", icon: Languages },
   { to: "/practice", label: "Practice", icon: Dumbbell },
   { to: "/topik", label: "TOPIK", icon: Sparkles },
   { to: "/progress", label: "Progress", icon: Trophy },
@@ -52,7 +54,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          {navItems.slice(1, 7).map((item) => (
+          {navItems.slice(1, 8).map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -111,7 +113,7 @@ export function SiteHeader() {
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const tabs = navItems.filter((i) =>
-    ["/", "/courses", "/learn", "/practice", "/progress", "/app/freetalk"].includes(i.to),
+    ["/", "/learn", "/vocabulary", "/practice", "/progress", "/app/freetalk"].includes(i.to),
   );
 
   return (
@@ -169,6 +171,8 @@ export function SiteFooter() {
           links={[
             { to: "/courses", label: "Courses" },
             { to: "/learn", label: "Lessons" },
+            { to: "/vocabulary", label: "Vocabulary & grammar" },
+            { to: "/word-practice", label: "Word practice" },
             { to: "/practice", label: "Practice" },
             { to: "/app/freetalk", label: "AI Tutor" },
           ]}
