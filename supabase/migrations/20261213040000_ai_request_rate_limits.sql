@@ -2,12 +2,18 @@
 -- a SECURITY DEFINER function enforces fixed server-side limits by operation.
 create table if not exists public.ai_request_limits (
   user_id uuid not null references auth.users(id) on delete cascade,
-  operation text not null check (operation in ('tutor_turn', 'pronunciation', 'translate', 'explain')),
+  operation text not null check (operation in ('tutor_start', 'tutor_turn', 'pronunciation', 'translate', 'explain')),
   window_start timestamptz not null,
   request_count integer not null default 0 check (request_count >= 0),
   updated_at timestamptz not null default now(),
   primary key (user_id, operation)
 );
+
+alter table public.ai_request_limits
+  drop constraint if exists ai_request_limits_operation_check;
+alter table public.ai_request_limits
+  add constraint ai_request_limits_operation_check
+  check (operation in ('tutor_start', 'tutor_turn', 'pronunciation', 'translate', 'explain'));
 
 alter table public.ai_request_limits enable row level security;
 revoke all on table public.ai_request_limits from public, anon, authenticated;
@@ -29,6 +35,7 @@ begin
   end if;
 
   case p_operation
+    when 'tutor_start' then v_limit := 6;
     when 'tutor_turn' then v_limit := 20;
     when 'pronunciation' then v_limit := 12;
     when 'translate' then v_limit := 5;
