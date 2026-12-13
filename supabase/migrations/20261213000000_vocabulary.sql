@@ -1,3 +1,5 @@
+create extension if not exists pg_trgm;
+
 -- Reconcile the legacy vocabulary schema with the dictionary importer without dropping data.
 -- The existing table may already contain learner-facing columns (hangul, romanization, Hindi examples).
 create table if not exists public.vocabulary (
