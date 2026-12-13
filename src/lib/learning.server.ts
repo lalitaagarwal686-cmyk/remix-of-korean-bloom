@@ -21,7 +21,10 @@ export async function getEntitlementFor(db: Db, userId: string) {
     .eq("usage_date", today())
     .maybeSingle();
 
-  const premium = sub?.plan === "premium" && sub?.status === "active";
+  const premium =
+    sub?.plan === "premium" &&
+    sub?.status === "active" &&
+    (!sub.current_period_end || new Date(sub.current_period_end).getTime() > Date.now());
   const used = usage?.conversations_started ?? 0;
   return {
     plan: premium ? "premium" : "free",
@@ -225,6 +228,14 @@ export async function scoreAttempt(
     if (!ownedSession) throw new Error("Conversation not found");
   }
 
+  const { count: recentAttempts, error: rateLimitError } = await db
+    .from("speaking_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("created_at", new Date(Date.now() - 60_000).toISOString());
+  if (rateLimitError) throw new Error("Could not verify speaking attempt rate limit");
+  if ((recentAttempts ?? 0) >= 12) throw new Error("Please wait a minute before more speaking attempts");
+
   const result = await analyzePronunciation(input.targetText, input.transcript);
 
   const { data: attempt, error: attemptError } = await db
@@ -323,8 +334,8 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
   if (!session) throw new Error("Conversation not found");
 
   await awardProgress(db, userId, {
-    xp: 40 + (session?.turns ?? 0) * 5,
-    coins: 10,
+    xp: (session.turns ?? 0) > 0 ? 40 + session.turns * 5 : 0,
+    coins: (session.turns ?? 0) > 0 ? 10 : 0,
     minutes: Math.max(1, Math.round(verifiedSeconds / 60)),
   });
   await rebuildRecommendations(db, userId);
