@@ -52,17 +52,6 @@ export async function createSession(
     return { error: "limit_reached" as const, entitlement, session: null, opening: null };
   }
 
-  // Enforce the daily free limit with one atomic database operation so
-  // simultaneous requests cannot both spend the final available slot.
-  const { data: quotaConsumed, error: quotaError } = await db.rpc("consume_ai_conversation", {
-    p_usage_date: today(),
-    p_daily_limit: FREE_DAILY_AI_CONVERSATIONS,
-  });
-  if (quotaError) throw new Error("Could not verify daily AI conversation quota");
-  if (!quotaConsumed) {
-    return { error: "limit_reached" as const, entitlement, session: null, opening: null };
-  }
-
   const { data: scenario } = input.scenarioId
     ? await db.from("scenarios").select("*").eq("id", input.scenarioId).maybeSingle()
     : { data: null };
@@ -91,7 +80,7 @@ export async function createSession(
     demoMode: !entitlement.aiConnected,
   };
 
-  await db.from("conversation_messages").insert({
+  const { error: openingError } = await db.from("conversation_messages").insert({
     session_id: session.id,
     user_id: userId,
     role: "tutor",
@@ -100,6 +89,20 @@ export async function createSession(
     romanization: opening.romanization,
     breakdown: opening.breakdown,
   });
+  if (openingError) {
+    await db.from("conversation_sessions").delete().eq("id", session.id).eq("user_id", userId);
+    throw new Error("Could not save the opening tutor message");
+  }
+
+  // The database derives the UTC date and enforces the free limit itself;
+  // callers cannot raise the limit or consume a different day's quota.
+  const { data: quotaConsumed, error: quotaError } = await db.rpc("consume_daily_ai_conversation");
+  if (quotaError || !quotaConsumed) {
+    await db.from("conversation_messages").delete().eq("session_id", session.id).eq("user_id", userId);
+    await db.from("conversation_sessions").delete().eq("id", session.id).eq("user_id", userId);
+    if (quotaError) throw new Error("Could not verify daily AI conversation quota");
+    return { error: "limit_reached" as const, entitlement, session: null, opening: null };
+  }
 
   return {
     error: null,
@@ -206,6 +209,10 @@ export async function scoreAttempt(
     mode: "repeat" | "free" | "shadowing";
   },
 ) {
+  if (!input.transcript.trim()) {
+    throw new Error("A speech transcript is required to score an attempt");
+  }
+
   if (input.sessionId) {
     const { data: ownedSession, error: sessionError } = await db
       .from("conversation_sessions")
@@ -283,11 +290,26 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
     ? Math.round(feedbackScores.reduce((sum, score) => sum + score, 0) / feedbackScores.length)
     : null;
 
+  const { data: activeSession, error: activeSessionError } = await db
+    .from("conversation_sessions")
+    .select("created_at")
+    .eq("id", sessionId)
+    .eq("user_id", userId)
+    .is("ended_at", null)
+    .maybeSingle();
+  if (activeSessionError) throw new Error("Could not verify conversation ownership");
+  if (!activeSession) throw new Error("Conversation not found");
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(activeSession.created_at).getTime()) / 1000),
+  );
+  const verifiedSeconds = Math.min(seconds, elapsedSeconds);
+
   const { data: session } = await db
     .from("conversation_sessions")
     .update({
       ended_at: new Date().toISOString(),
-      seconds_spent: seconds,
+      seconds_spent: verifiedSeconds,
       overall_score: overall,
       summary: overall
         ? `Average speaking score ${overall}. Keep practising the highlighted syllables.`
