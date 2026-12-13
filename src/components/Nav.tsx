@@ -5,6 +5,7 @@ import {
   GraduationCap,
   Home,
   Menu,
+  Mic,
   Sparkles,
   Trophy,
   User,
@@ -22,6 +23,7 @@ export const navItems = [
   { to: "/practice", label: "Practice", icon: Dumbbell },
   { to: "/topik", label: "TOPIK", icon: Sparkles },
   { to: "/progress", label: "Progress", icon: Trophy },
+  { to: "/app/freetalk", label: "AI Tutor", icon: Mic },
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
@@ -50,7 +52,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          {navItems.slice(1, 6).map((item) => (
+          {navItems.slice(1, 7).map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -109,7 +111,7 @@ export function SiteHeader() {
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const tabs = navItems.filter((i) =>
-    ["/", "/courses", "/learn", "/practice", "/progress"].includes(i.to),
+    ["/", "/courses", "/learn", "/practice", "/progress", "/app/freetalk"].includes(i.to),
   );
 
   return (
@@ -117,7 +119,7 @@ export function MobileTabBar() {
       aria-label="Bottom"
       className="fixed inset-x-0 bottom-0 z-50 glass pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {tabs.map((tab) => {
           const active = pathname === tab.to;
           return (
@@ -168,6 +170,7 @@ export function SiteFooter() {
             { to: "/courses", label: "Courses" },
             { to: "/learn", label: "Lessons" },
             { to: "/practice", label: "Practice" },
+            { to: "/app/freetalk", label: "AI Tutor" },
           ]}
         />
         <FooterCol
