@@ -126,7 +126,7 @@ export async function analyzePronunciation(
     const { text } = await generateText({
       model: gateway(TUTOR_MODEL),
       system:
-        "You evaluate a Korean learner's spoken sentence from its transcript. Score 0-100 for pronunciation, grammar, vocabulary, fluency, naturalness, confidence and overall. " +
+        "You evaluate only the text transcript of a Korean learner. You do not receive audio and must not claim to hear pronunciation, accent, timing, vocal fluency or confidence. Estimate text-based grammar, vocabulary and sentence naturalness; label pronunciation and confidence as transcript-only rough proxies, never as acoustic measurements. Score 0-100 and be conservative. " +
         'Reply with strict JSON only: {"pronunciation":0,"grammar":0,"vocabulary":0,"fluency":0,"naturalness":0,"confidence":0,"overall":0,"problemTokens":[{"token":"","score":0,"tip":""}],"correctionKo":"","coachingNote":""}',
       prompt: `Target sentence: ${target}\nLearner transcript: ${transcript}`,
     });
