@@ -18,13 +18,13 @@ import {
   type VocabEntry,
 } from "@/lib/vocabulary";
 
-type Search = { kind?: Kind; level?: string };
+type Search = { kind?: Kind | undefined; level?: string | undefined };
 
 export const Route = createFileRoute("/vocabulary")({
   staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): Search => ({
-    kind: s.kind === "grammar" ? "grammar" : "words",
-    level: typeof s.level === "string" && s.level ? s.level : undefined,
+    kind: s["kind"] === "grammar" ? "grammar" : "words",
+    level: typeof s["level"] === "string" && s["level"] ? s["level"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/vocabulary")({
       {
         name: "description",
         content:
-          "Search more than 50,000 Korean words and grammar expressions by level, with English meanings, example sentences and speaking practice.",
+          "Search Korean vocabulary and grammar by level, with available meanings, example sentences and speaking practice.",
       },
     ],
   }),

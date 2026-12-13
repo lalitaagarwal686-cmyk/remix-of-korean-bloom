@@ -1,29 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { PageHeader } from "@/components/app/AppShell";
+import { VoiceConversation } from "@/components/app/VoiceConversation";
+import { useActiveTutor } from "@/lib/use-tutor";
 
 export const Route = createFileRoute("/app/shadowing")({
   staticData: { sitemap: false },
-  head: () => ({
-    meta: [
-      { title: "Shadowing — Urinara Academy" },
-      { name: "description", content: "Shadowing in Urinara Academy, the speaking-first AI Korean tutor for Indian learners." },
-      { property: "og:title", content: "Shadowing — Urinara Academy" },
-      { property: "og:description", content: "Shadowing in Urinara Academy, the speaking-first AI Korean tutor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Korean shadowing — Urinara Academy" }] }),
   component: Page,
 });
 
 function Page() {
-  return (
-    <>
-      <PageHeader title="Shadowing" korean="쉐도잉" description="This area is being wired to your live learning data." />
-      <div className="surface-card p-6 text-sm text-muted-foreground">
-        Coming up next: full Shadowing experience connected to your Urinara Academy account.
-      </div>
-    </>
-  );
+  const { tutorId, persona } = useActiveTutor();
+  return <>
+    <PageHeader title="Shadowing practice" korean="따라 말하기" description="Listen to your tutor, repeat the Korean phrase, and practise speaking clearly." />
+    <VoiceConversation kind="shadowing" tutorId={tutorId} tutor={persona} topic="Korean shadowing and pronunciation" title="Shadowing practice" />
+  </>;
 }

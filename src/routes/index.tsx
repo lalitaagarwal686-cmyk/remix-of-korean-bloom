@@ -252,7 +252,7 @@ function ExploreSection() {
           icon={BookOpen}
           title="Vocabulary"
           korean="어휘"
-          body="Browse more than 50,000 words by level, with meanings, example sentences, flashcards and speaking practice."
+          body="Browse the available Korean words by level, with meanings, example sentences, flashcards and speaking practice."
           delay={80}
         >
           <Button asChild className="min-h-11 w-full">
@@ -371,15 +371,15 @@ function TopikSection() {
           eyebrow="TOPIK preparation"
           korean="토픽 대비"
           title="Walk into the exam knowing the paper"
-          description="Full-length timed mocks, section strategy, and writing templates for tasks 51 to 54 with model answers and scoring rubrics."
+          description="TOPIK study guidance and available practice categories, with question banks added as exam content is published."
         />
         <Reveal delay={100} className="surface-card p-6">
           <ul className="grid gap-4">
             {[
-              "Adaptive mock papers for TOPIK I and TOPIK II",
-              "Listening strategy for 40-question sprints",
-              "Essay frames with band-scored model answers",
-              "Weak-area reports after every attempt",
+              "TOPIK I and TOPIK II preparation guidance",
+              "Listening and reading strategy guides",
+              "Writing guidance for TOPIK II tasks",
+              "Progress tracking as practice content becomes available",
             ].map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm">
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
@@ -408,7 +408,7 @@ function AiSection() {
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: Brain, t: "Adaptive difficulty", b: "Practice at a level suited to your learning goals." },
-          { icon: Mic, t: "Pronunciation score", b: "Per-syllable feedback with a replay model." },
+          { icon: Mic, t: "Pronunciation score", b: "Pronunciation feedback based on supported speech analysis." },
           { icon: Sparkles, t: "Instant corrections", b: "Why it was wrong, not just that it was." },
           { icon: BookOpen, t: "Saved mistakes", b: "Errors return automatically in tomorrow's review." },
         ].map((item, i) => (

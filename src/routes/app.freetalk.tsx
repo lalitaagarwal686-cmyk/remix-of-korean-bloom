@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { VoiceConversation } from "@/components/app/VoiceConversation";
 import { PageHeader } from "@/components/app/AppShell";
 import { useActiveTutor } from "@/lib/use-tutor";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/app/freetalk")({
   staticData: { sitemap: false },
@@ -25,6 +26,7 @@ function Page() {
   return (
     <>
       <PageHeader title="AI Korean Tutor" korean="AI 한국어 교실" description="Speak Korean with your tutor. Switch explanations between Hindi and English." />
+      <div className="mb-4 flex flex-wrap items-center gap-3"><Button asChild variant="outline"><Link to="/live-class">Open live video classroom</Link></Button><p className="text-xs text-muted-foreground">Uses the separate LiveAvatar session when its server credentials are configured.</p></div>
       <VoiceConversation
         kind="free_talk"
         tutorId={tutorId}

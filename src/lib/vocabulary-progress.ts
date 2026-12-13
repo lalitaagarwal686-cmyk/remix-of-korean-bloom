@@ -25,7 +25,7 @@ export async function saveProgress(entryId: string, correct: boolean) {
         user_id: userId,
         entry_id: entryId,
         box,
-        next_review: new Date(Date.now() + GAP_DAYS[box] * 86_400_000).toISOString(),
+        next_review: new Date(Date.now() + (GAP_DAYS[box] ?? 1) * 86_400_000).toISOString(),
         updated_at: new Date().toISOString(),
       },
       { onConflict: "user_id,entry_id" },

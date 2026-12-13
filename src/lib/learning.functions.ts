@@ -154,3 +154,23 @@ export const refreshRecommendations = createServerFn({ method: "POST" })
     const { rebuildRecommendations } = await import("./learning.server");
     return rebuildRecommendations(context.supabase, context.userId);
   });
+
+/** Update only the signed-in learner's editable study preferences. */
+export const updateLearnerSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({
+      displayName: z.string().trim().min(1).max(60),
+      level: z.enum(["beginner", "topik_i", "intermediate", "topik_ii", "advanced"]),
+      dailyGoalMinutes: z.number().int().min(5).max(180),
+      explanationLanguage: z.enum(["en", "hi"]),
+      speechSpeed: z.enum(["slow", "normal", "fast"]),
+      reminderTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+      hintsEnabled: z.boolean(),
+      notificationsEnabled: z.boolean(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { updateLearnerProfile } = await import("./learning.server");
+    return updateLearnerProfile(context.supabase, context.userId, data);
+  });

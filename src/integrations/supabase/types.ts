@@ -1243,7 +1243,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_ai_conversation: {
+        Args: {
+          p_daily_limit: number
+          p_usage_date: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       korean_level:

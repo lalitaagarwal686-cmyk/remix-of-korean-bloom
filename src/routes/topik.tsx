@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileText, Headphones, PenLine, Timer } from "lucide-react";
+import { FileText, Headphones, PenLine, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -22,16 +22,16 @@ export const Route = createFileRoute("/topik")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "TOPIK Preparation & Free Placement Test | Urinara Academy Korean" },
+      { title: "TOPIK Preparation | Urinara Academy Korean" },
       {
         name: "description",
         content:
-          "Prepare for TOPIK I and TOPIK II with timed mock papers, listening strategy and writing templates. Start with a free six-minute placement test.",
+          "Explore TOPIK I and TOPIK II study guidance and available practice categories.",
       },
-      { property: "og:title", content: "TOPIK Preparation & Free Placement Test | Urinara Academy" },
+      { property: "og:title", content: "TOPIK Preparation | Urinara Academy" },
       {
         property: "og:description",
-        content: "Timed TOPIK mocks, writing templates and a free placement test for Korean learners.",
+        content: "TOPIK study guidance and practice categories for Korean learners.",
       },
     ],
   }),
@@ -64,11 +64,11 @@ function TopikPage() {
           className="max-w-3xl"
           eyebrow="TOPIK track"
           korean="토픽"
-          title="Exam preparation that respects the clock"
-          description="Everything is timed the way the real paper is timed, so exam day feels like another Tuesday."
+          title="Build your TOPIK exam skills"
+          description="Explore listening, reading and writing strategies. Full mock-paper question banks will be added when the exam content is published."
         />
         <div className="mt-8 flex flex-wrap gap-3">
-          <PlacementDialog />
+          <Button asChild size="lg" className="min-h-12"><Link to="/app/topik">Explore TOPIK categories</Link></Button>
           <Button asChild variant="outline" size="lg" className="min-h-12">
             <Link to="/courses">See TOPIK courses</Link>
           </Button>
@@ -95,7 +95,7 @@ function TopikPage() {
           className="max-w-2xl"
           eyebrow="Mock papers"
           korean="모의고사"
-          title="Full-length papers with weak-area reports"
+          title="Mock paper question banks"
         />
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {papers.map((p, i) => (
@@ -112,7 +112,7 @@ function TopikPage() {
               <p className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <Timer className="size-3.5" aria-hidden="true" /> {p.minutes} minutes
               </p>
-              <Button className="mt-4 min-h-11 w-full">Start timed mock</Button>
+              <p className="mt-4 rounded-lg bg-secondary/60 p-3 text-xs text-muted-foreground">Question bank not published yet — this mock is not currently playable.</p>
             </Reveal>
           ))}
         </ul>
@@ -121,86 +121,3 @@ function TopikPage() {
   );
 }
 
-function PlacementDialog() {
-  const [answer, setAnswer] = useState("");
-  const [name, setName] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  return (
-    <Dialog
-      onOpenChange={(open) => {
-        if (!open) setSubmitted(false);
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button size="lg" className="min-h-12">
-          Take placement test
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Quick placement check</DialogTitle>
-          <DialogDescription>
-            Two sample questions from the six-minute adaptive test.
-          </DialogDescription>
-        </DialogHeader>
-
-        {submitted ? (
-          <div className="py-4">
-            <CheckCircle2 className="size-8 text-success" aria-hidden="true" />
-            <p className="mt-3 text-sm">
-              Thanks{name ? `, ${name}` : ""}. Based on this sample you would start at{" "}
-              <strong>Survival Korean (TOPIK I · Level 1)</strong>.
-            </p>
-            <Button asChild className="mt-5 min-h-11">
-              <Link to="/learn">Open first lesson</Link>
-            </Button>
-          </div>
-        ) : (
-          <form
-            className="grid gap-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(true);
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor="placement-name">Your name</Label>
-              <Input
-                id="placement-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Ananya"
-                autoComplete="name"
-                className="h-11"
-              />
-            </div>
-            <fieldset className="grid gap-3">
-              <legend className="text-sm font-medium">
-                What does <span className="font-kr">감사합니다</span> mean?
-              </legend>
-              <RadioGroup value={answer} onValueChange={setAnswer} className="grid gap-2">
-                {["Sorry", "Thank you", "Please", "Goodbye"].map((opt) => (
-                  <div
-                    key={opt}
-                    className="flex min-h-11 items-center gap-3 rounded-xl border border-border px-4"
-                  >
-                    <RadioGroupItem value={opt} id={`opt-${opt}`} />
-                    <Label htmlFor={`opt-${opt}`} className="flex-1 cursor-pointer font-normal">
-                      {opt}
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
-            </fieldset>
-            <DialogFooter>
-              <Button type="submit" disabled={!answer} className="min-h-11 w-full sm:w-auto">
-                See my level
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}

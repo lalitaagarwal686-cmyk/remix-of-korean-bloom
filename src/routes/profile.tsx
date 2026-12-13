@@ -1,171 +1,80 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Reveal } from "@/components/Reveal";
-import { progressData } from "@/lib/content";
+import { useAuth } from "@/lib/auth";
+import { learnerQueries } from "@/lib/queries";
+import { updateLearnerSettings } from "@/lib/learning.functions";
 
 export const Route = createFileRoute("/profile")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Profile & Study Settings | Urinara Academy Korean" },
-      {
-        name: "description",
-        content:
-          "Manage your Korean study goal, daily reminder time, translation language and audio preferences.",
-      },
-      { property: "og:title", content: "Profile & Study Settings | Urinara Academy Korean" },
-      {
-        property: "og:description",
-        content: "Set your daily Korean goal, reminders, translation language and audio options.",
-      },
+      { name: "description", content: "Manage your Urinara Korean study preferences and daily learning goal." },
     ],
   }),
   component: ProfilePage,
 });
 
 function ProfilePage() {
-  const [goal, setGoal] = useState("20");
-  const [language, setLanguage] = useState("both");
-  const [romanization, setRomanization] = useState(true);
-  const [reminders, setReminders] = useState(true);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { data: profile, isLoading, error } = useQuery({
+    ...learnerQueries.profile(user?.id ?? ""),
+    enabled: Boolean(user?.id),
+  });
+  const save = useServerFn(updateLearnerSettings);
+  const [saving, setSaving] = useState(false);
 
-  return (
-    <div className="container-page py-8 sm:py-12">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary font-kr text-xl font-semibold text-primary-foreground">
-            아
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold">Ananya Iyer</h1>
-            <p className="truncate text-sm text-muted-foreground">
-              Level {progressData.level} · {progressData.levelLabel}
-            </p>
-          </div>
-        </div>
-        <Badge className="shrink-0">{progressData.streak}-day streak</Badge>
-      </header>
+  if (!user) return <div className="container-page py-12"><section className="surface-card mx-auto max-w-lg p-6 text-center"><h1 className="text-2xl font-semibold">Sign in to view your profile</h1><p className="mt-2 text-sm text-muted-foreground">Your learning settings are private to your Urinara account.</p><Button asChild className="mt-5"><Link to="/auth">Log in</Link></Button></section></div>;
 
-      <form
-        className="mt-10 grid gap-5 lg:grid-cols-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          toast.success("Settings saved", { description: "Your study plan has been updated." });
-        }}
-      >
-        <Reveal className="surface-card p-6">
-          <h2 className="text-lg font-semibold">Study plan</h2>
-          <div className="mt-5 grid gap-5">
-            <div className="grid gap-2">
-              <Label htmlFor="goal">Daily goal (minutes)</Label>
-              <Input
-                id="goal"
-                type="number"
-                min={5}
-                max={180}
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                className="h-11"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="target">Target exam</Label>
-              <Select defaultValue="topik2">
-                <SelectTrigger id="target" className="h-11">
-                  <SelectValue placeholder="Choose a target" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No exam — conversation only</SelectItem>
-                  <SelectItem value="topik1">TOPIK I</SelectItem>
-                  <SelectItem value="topik2">TOPIK II</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="reminder-time">Reminder time</Label>
-              <Input id="reminder-time" type="time" defaultValue="07:30" className="h-11" />
-            </div>
-          </div>
-        </Reveal>
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSaving(true);
+    try {
+      await save({ data: {
+        displayName: String(form.get("displayName") ?? ""),
+        level: String(form.get("level") ?? "beginner") as "beginner" | "topik_i" | "intermediate" | "topik_ii" | "advanced",
+        dailyGoalMinutes: Number(form.get("dailyGoalMinutes")),
+        explanationLanguage: String(form.get("explanationLanguage") ?? "en") as "en" | "hi",
+        speechSpeed: String(form.get("speechSpeed") ?? "normal") as "slow" | "normal" | "fast",
+        reminderTime: String(form.get("reminderTime") ?? "07:30"),
+        hintsEnabled: form.get("hintsEnabled") === "on",
+        notificationsEnabled: form.get("notificationsEnabled") === "on",
+      }});
+      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+      toast.success("Your study settings have been saved.");
+    } catch {
+      toast.error("Could not save your settings. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
-        <Reveal delay={80} className="surface-card p-6">
-          <h2 className="text-lg font-semibold">Preferences</h2>
-          <div className="mt-5 grid gap-5">
-            <div className="grid gap-2">
-              <Label htmlFor="lang">Translation language</Label>
-              <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger id="lang" className="h-11">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="en">English only</SelectItem>
-                  <SelectItem value="hi">Hindi only</SelectItem>
-                  <SelectItem value="both">English + Hindi</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <ToggleRow
-              id="romanization"
-              label="Show romanization"
-              hint="Hide it once you can read Hangul comfortably."
-              checked={romanization}
-              onChange={setRomanization}
-            />
-            <ToggleRow
-              id="reminders"
-              label="Streak reminders"
-              hint="One gentle nudge if you have not studied by evening."
-              checked={reminders}
-              onChange={setReminders}
-            />
-          </div>
-        </Reveal>
-
-        <div className="lg:col-span-2">
-          <Button type="submit" className="min-h-11 w-full sm:w-auto">
-            Save settings
-          </Button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-function ToggleRow({
-  id,
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  hint: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-border p-4">
-      <div className="min-w-0">
-        <Label htmlFor={id} className="text-sm font-medium">
-          {label}
-        </Label>
-        <p className="mt-1 text-xs leading-snug text-muted-foreground">{hint}</p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} className="shrink-0" />
-    </div>
-  );
+  return <div className="container-page py-8 sm:py-12">
+    <header><h1 className="text-2xl font-semibold sm:text-3xl">Profile & study settings</h1><p className="mt-1 text-sm text-muted-foreground">Update the preferences used by your Korean tutor.</p></header>
+    {isLoading ? <p className="mt-6 text-sm text-muted-foreground">Loading your profile…</p> : null}
+    {error ? <p role="alert" className="mt-6 text-sm text-destructive">Your profile could not be loaded.</p> : null}
+    {profile ? <form key={profile.updated_at} onSubmit={submit} className="mt-8 grid gap-5 lg:grid-cols-2">
+      <section className="surface-card grid content-start gap-4 p-6">
+        <h2 className="text-lg font-semibold">Study plan</h2>
+        <label className="grid gap-2 text-sm">Display name<input name="displayName" required maxLength={60} defaultValue={profile.display_name} className="min-h-11 rounded-lg border border-input bg-background px-3" /></label>
+        <label className="grid gap-2 text-sm">Current Korean level<select name="level" defaultValue={profile.level} className="min-h-11 rounded-lg border border-input bg-background px-3">{[["beginner","Beginner"],["topik_i","TOPIK I"],["intermediate","Intermediate"],["topik_ii","TOPIK II"],["advanced","Advanced"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="grid gap-2 text-sm">Daily goal (5–180 minutes)<input name="dailyGoalMinutes" type="number" min={5} max={180} required defaultValue={profile.daily_goal_minutes} className="min-h-11 rounded-lg border border-input bg-background px-3" /></label>
+        <label className="grid gap-2 text-sm">Reminder time<input name="reminderTime" type="time" required defaultValue={profile.reminder_time} className="min-h-11 rounded-lg border border-input bg-background px-3" /></label>
+      </section>
+      <section className="surface-card grid content-start gap-4 p-6">
+        <h2 className="text-lg font-semibold">Tutor preferences</h2>
+        <label className="grid gap-2 text-sm">Explanation language<select name="explanationLanguage" defaultValue={profile.explanation_language} className="min-h-11 rounded-lg border border-input bg-background px-3"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+        <label className="grid gap-2 text-sm">Speech speed<select name="speechSpeed" defaultValue={profile.speech_speed} className="min-h-11 rounded-lg border border-input bg-background px-3"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></label>
+        <label className="flex items-center gap-3 text-sm"><input name="hintsEnabled" type="checkbox" defaultChecked={profile.hints_enabled} className="size-4" /> Show learning hints</label>
+        <label className="flex items-center gap-3 text-sm"><input name="notificationsEnabled" type="checkbox" defaultChecked={profile.notifications_enabled} className="size-4" /> Enable reminders and notifications</label>
+        <Button type="submit" disabled={saving} className="mt-2 min-h-11">{saving ? "Saving…" : "Save settings"}</Button>
+      </section>
+    </form> : null}
+  </div>;
 }

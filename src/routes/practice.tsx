@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Reveal } from "@/components/Reveal";
 import { Flashcard, QuizBlock } from "@/components/learning";
 import { useKoreanSpeech } from "@/hooks/use-korean-speech";
+import { useSpeechRecognition } from "@/hooks/use-voice";
+import { similarity } from "@/lib/vocabulary";
 import { quiz, words } from "@/lib/content";
 
 export const Route = createFileRoute("/practice")({
@@ -132,36 +134,41 @@ function ListeningDrill() {
 
 function SpeakingDrill() {
   const { speak } = useKoreanSpeech();
-  const [recording, setRecording] = useState(false);
+  const stt = useSpeechRecognition();
+  const target = "저는 인도에서 왔어요.";
+  const [result, setResult] = useState<{ heard: string; score: number } | null>(null);
+
+  const toggle = () => {
+    if (stt.listening) {
+      const heard = stt.transcript.trim();
+      stt.stop();
+      setResult({ heard, score: similarity(heard, target) });
+    } else {
+      setResult(null);
+      stt.setTranscript("");
+      stt.start();
+    }
+  };
+
   return (
     <div className="mx-auto max-w-2xl">
       <Reveal className="surface-card p-6 sm:p-8">
         <Badge variant="secondary">Shadowing drill</Badge>
-        <p className="mt-4 font-kr text-3xl font-semibold">저는 인도에서 왔어요.</p>
+        <p className="mt-4 font-kr text-3xl font-semibold">{target}</p>
         <p className="mt-2 text-sm text-muted-foreground">
           jeoneun indo-eseo wasseoyo · I came from India.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button
-            variant="secondary"
-            className="min-h-11"
-            onClick={() => speak("저는 인도에서 왔어요.")}
-          >
+          <Button variant="secondary" className="min-h-11" onClick={() => speak(target)}>
             <Volume2 className="size-4" /> Hear model
           </Button>
-          <Button
-            className="min-h-11"
-            aria-pressed={recording}
-            onClick={() => setRecording((v) => !v)}
-          >
-            <Mic className="size-4" /> {recording ? "Stop recording" : "Record yourself"}
+          <Button className="min-h-11" aria-pressed={stt.listening} onClick={toggle}>
+            <Mic className="size-4" /> {stt.listening ? "Stop & check" : "Speak the sentence"}
           </Button>
         </div>
-        {recording ? (
-          <p role="status" className="mt-4 text-sm text-muted-foreground">
-            Listening… speak the sentence at a natural pace.
-          </p>
-        ) : null}
+        {stt.listening ? <p role="status" className="mt-4 text-sm text-muted-foreground">Listening… say the sentence clearly in Korean.</p> : null}
+        {stt.error ? <p role="alert" className="mt-3 text-sm text-destructive">Speech recognition is not available. Check browser microphone permission and try a supported browser.</p> : null}
+        {result ? <div className="mt-4 rounded-xl bg-secondary/60 p-4 text-sm"><p>You said: <span className="font-kr">{result.heard || "(No speech detected)"}</span></p><p className="mt-1 font-semibold">Text match: {result.score}%</p><p className="mt-1 text-xs text-muted-foreground">This is a text-match estimate, not an acoustic pronunciation score.</p></div> : null}
       </Reveal>
     </div>
   );

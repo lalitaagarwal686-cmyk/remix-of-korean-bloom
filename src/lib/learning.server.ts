@@ -52,6 +52,17 @@ export async function createSession(
     return { error: "limit_reached" as const, entitlement, session: null, opening: null };
   }
 
+  // Enforce the daily free limit with one atomic database operation so
+  // simultaneous requests cannot both spend the final available slot.
+  const { data: quotaConsumed, error: quotaError } = await db.rpc("consume_ai_conversation", {
+    p_usage_date: today(),
+    p_daily_limit: FREE_DAILY_AI_CONVERSATIONS,
+  });
+  if (quotaError) throw new Error("Could not verify daily AI conversation quota");
+  if (!quotaConsumed) {
+    return { error: "limit_reached" as const, entitlement, session: null, opening: null };
+  }
+
   const { data: scenario } = input.scenarioId
     ? await db.from("scenarios").select("*").eq("id", input.scenarioId).maybeSingle()
     : { data: null };
@@ -90,22 +101,18 @@ export async function createSession(
     breakdown: opening.breakdown,
   });
 
-  const { data: usage } = await db
-    .from("ai_usage")
-    .select("conversations_started")
-    .eq("user_id", userId)
-    .eq("usage_date", today())
-    .maybeSingle();
-  await db.from("ai_usage").upsert(
-    {
-      user_id: userId,
-      usage_date: today(),
-      conversations_started: (usage?.conversations_started ?? 0) + 1,
+  return {
+    error: null,
+    entitlement: {
+      ...entitlement,
+      conversationsUsedToday: entitlement.conversationsUsedToday + 1,
+      canStartConversation:
+        entitlement.plan === "premium" ||
+        entitlement.conversationsUsedToday + 1 < FREE_DAILY_AI_CONVERSATIONS,
     },
-    { onConflict: "user_id,usage_date" },
-  );
-
-  return { error: null, entitlement, session, opening };
+    session,
+    opening,
+  };
 }
 
 export async function respondToTurn(db: Db, userId: string, sessionId: string, userText: string) {
@@ -113,8 +120,10 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .from("conversation_sessions")
     .select("*, scenarios(*), tutors(*)")
     .eq("id", sessionId)
+    .eq("user_id", userId)
+    .is("ended_at", null)
     .maybeSingle();
-  if (!session) throw new Error("Conversation not found");
+  if (!session) throw new Error("Conversation not found or already ended");
 
   if (userText.trim()) {
     await db.from("conversation_messages").insert({
@@ -130,6 +139,7 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .from("conversation_messages")
     .select("role, content_ko")
     .eq("session_id", sessionId)
+    .eq("user_id", userId)
     .order("created_at", { ascending: true })
     .limit(20);
 
@@ -179,7 +189,8 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
   await db
     .from("conversation_sessions")
     .update({ turns: (session.turns ?? 0) + 1, demo_mode: turn.demoMode })
-    .eq("id", sessionId);
+    .eq("id", sessionId)
+    .eq("user_id", userId);
 
   return turn;
 }
@@ -195,9 +206,21 @@ export async function scoreAttempt(
     mode: "repeat" | "free" | "shadowing";
   },
 ) {
+  if (input.sessionId) {
+    const { data: ownedSession, error: sessionError } = await db
+      .from("conversation_sessions")
+      .select("id")
+      .eq("id", input.sessionId)
+      .eq("user_id", userId)
+      .is("ended_at", null)
+      .maybeSingle();
+    if (sessionError) throw new Error("Could not verify conversation ownership");
+    if (!ownedSession) throw new Error("Conversation not found");
+  }
+
   const result = await analyzePronunciation(input.targetText, input.transcript);
 
-  const { data: attempt } = await db
+  const { data: attempt, error: attemptError } = await db
     .from("speaking_attempts")
     .insert({
       user_id: userId,
@@ -210,6 +233,7 @@ export async function scoreAttempt(
     })
     .select("id")
     .single();
+  if (attemptError) throw new Error("Could not save speaking attempt");
 
   if (attempt) {
     await db.from("pronunciation_feedback").insert({
@@ -244,14 +268,19 @@ export async function scoreAttempt(
 }
 
 export async function finishSession(db: Db, userId: string, sessionId: string, seconds: number) {
-  const { data: feedback } = await db
-    .from("pronunciation_feedback")
-    .select("overall")
+  const { data: attempts, error: attemptsError } = await db
+    .from("speaking_attempts")
+    .select("pronunciation_feedback(overall)")
     .eq("user_id", userId)
+    .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(5);
-  const overall = feedback?.length
-    ? Math.round(feedback.reduce((sum, f) => sum + (f.overall ?? 0), 0) / feedback.length)
+  if (attemptsError) throw new Error("Could not load session speaking feedback");
+  const feedbackScores = (attempts ?? []).flatMap((attempt) =>
+    attempt.pronunciation_feedback.map((feedback) => feedback.overall ?? 0),
+  );
+  const overall = feedbackScores.length
+    ? Math.round(feedbackScores.reduce((sum, score) => sum + score, 0) / feedbackScores.length)
     : null;
 
   const { data: session } = await db
@@ -265,8 +294,11 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
         : "Conversation completed.",
     })
     .eq("id", sessionId)
+    .eq("user_id", userId)
+    .is("ended_at", null)
     .select("turns")
     .maybeSingle();
+  if (!session) throw new Error("Conversation not found");
 
   await awardProgress(db, userId, {
     xp: 40 + (session?.turns ?? 0) * 5,
@@ -376,6 +408,7 @@ export async function applyReview(db: Db, userId: string, id: string, correct: b
     .from("user_vocabulary")
     .select("mastery, review_count, correct_count")
     .eq("id", id)
+    .eq("user_id", userId)
     .maybeSingle();
   if (!row) return { ok: false };
 
@@ -391,7 +424,8 @@ export async function applyReview(db: Db, userId: string, id: string, correct: b
       last_reviewed_at: new Date().toISOString(),
       due_at: new Date(Date.now() + days * 86400000).toISOString(),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("user_id", userId);
 
   await awardProgress(db, userId, { xp: correct ? 5 : 2, words: 1 });
   return { ok: true, mastery };
@@ -471,4 +505,35 @@ export async function rebuildRecommendations(db: Db, userId: string) {
     );
   }
   return { created: next.length, focus: focus ?? null };
+}
+
+export async function updateLearnerProfile(
+  db: Db,
+  userId: string,
+  input: {
+    displayName: string;
+    level: "beginner" | "topik_i" | "intermediate" | "topik_ii" | "advanced";
+    dailyGoalMinutes: number;
+    explanationLanguage: "en" | "hi";
+    speechSpeed: "slow" | "normal" | "fast";
+    reminderTime: string;
+    hintsEnabled: boolean;
+    notificationsEnabled: boolean;
+  },
+) {
+  const { error } = await db
+    .from("profiles")
+    .update({
+      display_name: input.displayName,
+      level: input.level,
+      daily_goal_minutes: input.dailyGoalMinutes,
+      explanation_language: input.explanationLanguage,
+      speech_speed: input.speechSpeed,
+      reminder_time: input.reminderTime,
+      hints_enabled: input.hintsEnabled,
+      notifications_enabled: input.notificationsEnabled,
+    })
+    .eq("id", userId);
+  if (error) throw new Error("Could not save your learner settings");
+  return { ok: true as const };
 }
