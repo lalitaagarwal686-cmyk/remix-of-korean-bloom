@@ -76,6 +76,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Fewer font weights = fewer bytes before text looks right.
+const FONT_CSS_URL =
+  "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Manrope:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
@@ -104,10 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap",
-      },
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.png`, type: "image/png" },
     ],
   }),
@@ -136,26 +136,46 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '${META_PIXEL_ID}');
 fbq('track', 'PageView');`;
 
+const gtmSnippet = (id: string) => `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${id}');`;
+
+const CLARITY_SCRIPT = `(function(c,l,a,r,i,t,y){
+c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "ymnqoqi1ib");`;
+
+// Speed: tracking tags (GTM x2, Meta Pixel, Clarity, Google Ads) used to start
+// downloading before the page was usable. They now start once the page has
+// loaded and the browser is idle, or on the visitor's first touch/scroll/key,
+// whichever comes first. The same tags run, only later.
+const DEFERRED_TRACKING_SCRIPT = `(function(){var started=false;
+function start(){if(started)return;started=true;
+${GTM_IDS.map(gtmSnippet).join("\n")}
+${META_PIXEL_SCRIPT}
+${CLARITY_SCRIPT}
+var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}';document.head.appendChild(g);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};
+gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');}
+['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,start,{once:true,passive:true})});
+addEventListener('load',function(){(window.requestIdleCallback||function(f){setTimeout(f,1500)})(start,{timeout:4000})});
+})();`;
+
+// Fonts load without blocking the first paint (text shows in a fallback font, then swaps).
+const FONT_LOADER_SCRIPT = `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='${FONT_CSS_URL}';document.head.appendChild(l);})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        {/* Google Tag Manager */}
-        {GTM_IDS.map((id) => (
-          <script
-            key={id}
-            dangerouslySetInnerHTML={{
-              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${id}');`,
-            }}
-          />
-        ))}
-        {/* End Google Tag Manager */}
-        {/* Meta Pixel Code */}
-        <script dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FONT_LOADER_SCRIPT }} />
+        <noscript>
+          <link rel="stylesheet" href={FONT_CSS_URL} />
+        </noscript>
+        <script dangerouslySetInnerHTML={{ __html: DEFERRED_TRACKING_SCRIPT }} />
         <noscript>
           <img
             height="1"
@@ -165,30 +185,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             alt=""
           />
         </noscript>
-        {/* End Meta Pixel Code */}
-        {/* Microsoft Clarity */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "ymnqoqi1ib");`,
-          }}
-        />
-        {/* End Microsoft Clarity */}
-        {/* Google tag (gtag.js) */}
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-
-gtag('config', '${GOOGLE_ADS_ID}');`,
-          }}
-        />
-        {/* End Google tag (gtag.js) */}
         <HeadContent />
       </head>
       <body>
@@ -273,4 +269,3 @@ function StickyLearnCta() {
     </div>
   );
 }
-
