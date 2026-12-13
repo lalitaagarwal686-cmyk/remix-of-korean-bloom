@@ -16,6 +16,7 @@ import {
   type Kind,
   type VocabEntry,
 } from "@/lib/vocabulary";
+import { saveProgress } from "@/lib/vocabulary-progress";
 
 type Search = { kind?: Kind; level?: string };
 type Mode = "flash" | "quiz" | "speak" | "sentence";
@@ -103,6 +104,7 @@ function Flash({ cards }: { cards: VocabEntry[] }) {
   const [known, setKnown] = useState(0);
   const card = cards[i];
   const next = (gotIt: boolean) => {
+    void saveProgress(card.id, gotIt);
     if (gotIt) setKnown((k) => k + 1);
     setFlipped(false);
     setI((n) => n + 1);
@@ -173,6 +175,7 @@ function Quiz({ cards }: { cards: VocabEntry[] }) {
             className="h-auto whitespace-normal py-3"
             onClick={() => {
               setPicked(o);
+              void saveProgress(q.card.id, o === q.answer);
               if (o === q.answer) setScore((s) => s + 1);
             }}
           >
@@ -202,7 +205,9 @@ function Speak({ cards, sentence }: { cards: VocabEntry[]; sentence: boolean }) 
     if (stt.listening) {
       const heard = stt.transcript.trim();
       stt.stop();
-      setResult({ heard, score: similarity(heard, item.target) });
+      const score = similarity(heard, item.target);
+      setResult({ heard, score });
+      void saveProgress(item.card.id, score >= 70);
     } else {
       setResult(null);
       stt.setTranscript("");
