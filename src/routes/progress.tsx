@@ -36,8 +36,8 @@ function ProgressPage() {
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold sm:text-3xl">Example progress dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            <span className="font-kr">잘하고 있어요</span> — you are on pace for Level 8 in three
-            weeks.
+            <span className="font-kr">학습 예시</span> — this page uses sample values to preview the dashboard.
+            Sign in to view your actual account progress.
           </p>
         </div>
         <Badge variant="secondary" className="shrink-0 gap-1">
@@ -105,10 +105,10 @@ function ProgressPage() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Button asChild className="min-h-11">
-          <Link to="/learn">Continue lesson</Link>
+          <Link to="/app/progress">Open your dashboard</Link>
         </Button>
         <Button asChild variant="outline" className="min-h-11">
-          <Link to="/practice">Review 12 due cards</Link>
+          <Link to="/app/vocabulary">Open vocabulary review</Link>
         </Button>
       </div>
     </div>
