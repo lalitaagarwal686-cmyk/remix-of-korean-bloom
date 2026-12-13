@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/app/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { LOCAL_VOCABULARY } from "@/lib/local-curriculum";
 import { naverHanjaUrl, naverKoEnUrl, naverKoKoUrl } from "@/lib/naver";
 import { explainKoreanTerm } from "@/lib/vocab.functions";
 import type { WordExplanation } from "@/lib/explain.server";
@@ -289,23 +289,14 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
 
   // Search runs in Supabase (not in the browser), so it still works when the table grows
   // far beyond the 1,000 rows a single request can return.
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["app-vocabulary-library", debounced],
-    queryFn: async () => {
-      let request = supabase
-        .from("vocabulary")
-        .select("id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi");
-      // Strip characters that have a special meaning in PostgREST filters.
-      const safe = debounced.replace(/[%,()*\\]/g, " ").trim();
-      if (safe) {
-        request = request.or(`hangul.ilike.%${safe}%,english.ilike.%${safe}%,hindi.ilike.%${safe}%`);
-      }
-      const { data, error } = await request.order("hangul").limit(200);
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryFn: async () => LOCAL_VOCABULARY.map((row, index) => ({
+      id: `local-vocab-${index + 1}`, hangul: row[0], romanization: row[1],
+      english: row[2], hindi: row[3], level: row[4], part_of_speech: row[5],
+      category: row[6], example_ko: row[7], example_en: row[8], example_hi: row[9],
+    })).filter((row) => !debounced || [row.hangul, row.english, row.hindi].some((value) => value.toLocaleLowerCase().includes(debounced.toLocaleLowerCase()))),
     staleTime: 5 * 60_000,
-    placeholderData: keepPreviousData,
   });
   const rows = data ?? [];
 
@@ -334,14 +325,9 @@ function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void })
       </div>
       {isLoading ? (
         <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">Loading vocabulary…</div>
-      ) : isError ? (
-        <div role="alert" className="surface-card mt-4 p-5 text-sm text-destructive">
-          <p>Could not load vocabulary: {error instanceof Error ? error.message : "Unknown database error"}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={() => void refetch()}>Try again</Button>
-        </div>
       ) : rows.length === 0 ? (
         <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">
-          {debounced ? "No words match your search." : "No vocabulary rows were found in the connected Supabase table. Check that the vocabulary data import has been applied to this project."}
+          {debounced ? "No words match your search." : "The built-in vocabulary list is currently empty."}
         </div>
       ) : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
