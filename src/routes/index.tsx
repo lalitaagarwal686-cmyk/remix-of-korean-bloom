@@ -93,7 +93,7 @@ function Hero() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="min-h-12">
-              <Link to="/topik">Take Placement Test</Link>
+              <Link to="/topik">Explore TOPIK guidance</Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="min-h-12">
               <Link to="/courses">Explore Courses</Link>
@@ -402,7 +402,7 @@ function AiSection() {
       <SectionHeading
         eyebrow="AI practice"
         korean="AI 연습"
-        title="A patient conversation partner, available at 6am"
+        title="A patient AI conversation partner"
         description="Role-play ordering food, an interview, or a first meeting. Get corrections in plain English, then try again."
       />
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
