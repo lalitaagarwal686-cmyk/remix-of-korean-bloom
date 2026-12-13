@@ -28,5 +28,7 @@ jobs:
         run: npm run lint
       - name: Production build (generates typed route tree)
         run: npm run build
+      - name: GitHub Pages static build
+        run: npm run build:pages
       - name: TypeScript
         run: npm run typecheck
