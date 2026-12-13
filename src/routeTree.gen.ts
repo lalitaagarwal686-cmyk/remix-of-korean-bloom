@@ -360,7 +360,6 @@ export interface FileRoutesByTo {
   '/topik': typeof TopikRoute
   '/app/achievements': typeof AppAchievementsRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/freetalk': typeof AppFreetalkRoute
   '/app/grammar': typeof AppGrammarRoute
   '/app/history': typeof AppHistoryRoute
   '/app/leaderboard': typeof AppLeaderboardRoute
@@ -409,7 +408,6 @@ export interface FileRoutesById {
   '/topik': typeof TopikRoute
   '/app/achievements': typeof AppAchievementsRoute
   '/app/dashboard': typeof AppDashboardRoute
-  '/app/freetalk': typeof AppFreetalkRoute
   '/app/grammar': typeof AppGrammarRoute
   '/app/history': typeof AppHistoryRoute
   '/app/leaderboard': typeof AppLeaderboardRoute
@@ -459,7 +457,6 @@ export interface FileRouteTypes {
     | '/topik'
     | '/app/achievements'
     | '/app/dashboard'
-    | '/app/freetalk'
     | '/app/grammar'
     | '/app/history'
     | '/app/leaderboard'
@@ -506,7 +503,6 @@ export interface FileRouteTypes {
     | '/topik'
     | '/app/achievements'
     | '/app/dashboard'
-    | '/app/freetalk'
     | '/app/grammar'
     | '/app/history'
     | '/app/leaderboard'
@@ -554,7 +550,6 @@ export interface FileRouteTypes {
     | '/topik'
     | '/app/achievements'
     | '/app/dashboard'
-    | '/app/freetalk'
     | '/app/grammar'
     | '/app/history'
     | '/app/leaderboard'
