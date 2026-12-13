@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BookmarkPlus, ExternalLink, Loader2, Search, Sparkles, Volume2 } from "lucide-react";
@@ -155,6 +156,8 @@ function Page() {
         </div>
       </section>
 
+      <VocabularyLibrary onExplain={(word) => void run(word)} />
+
       {loading && (
         <div className="surface-card mt-6 flex items-center gap-3 p-6 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> Explaining {query}…
@@ -267,5 +270,87 @@ function ResultCard({ r, onSave }: { r: WordExplanation; onSave: () => void }) {
         )}
       </div>
     </article>
+  );
+}
+
+
+function VocabularyLibrary({ onExplain }: { onExplain: (word: string) => void }) {
+  const [search, setSearch] = useState("");
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["app-vocabulary-library"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("vocabulary")
+        .select("id,hangul,romanization,english,hindi,level,part_of_speech,category,example_ko,example_en,example_hi")
+        .order("hangul")
+        .limit(1000);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 5 * 60_000,
+  });
+  const term = search.trim().toLocaleLowerCase();
+  const rows = (data ?? []).filter((row) =>
+    !term ||
+    row.hangul.toLocaleLowerCase().includes(term) ||
+    row.english.toLocaleLowerCase().includes(term) ||
+    row.hindi.toLocaleLowerCase().includes(term)
+  );
+
+  return (
+    <section className="mt-8" aria-labelledby="vocabulary-library-heading">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="vocabulary-library-heading" className="font-display text-xl font-semibold">Your Korean vocabulary library</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isLoading ? "Loading words from your curriculum…" : isError ? "Vocabulary could not be loaded." : `${data?.length ?? 0} words loaded from the curriculum`}
+          </p>
+        </div>
+        <Input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search Korean, English or Hindi"
+          aria-label="Search vocabulary library"
+          className="max-w-sm"
+        />
+      </div>
+      {isLoading ? (
+        <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">Loading vocabulary…</div>
+      ) : isError ? (
+        <div role="alert" className="surface-card mt-4 p-5 text-sm text-destructive">
+          Could not load vocabulary: {error instanceof Error ? error.message : "Unknown database error"}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="surface-card mt-4 p-5 text-sm text-muted-foreground">
+          {data?.length ? "No words match your search." : "No vocabulary rows were found in the connected Supabase table. Check that the vocabulary data import has been applied to this project."}
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((row) => (
+            <article key={row.id} className="surface-card min-w-0 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-kr text-2xl font-semibold">{row.hangul}</p>
+                  <p className="text-xs text-muted-foreground">{row.romanization} · {row.part_of_speech}</p>
+                </div>
+                <Badge variant="secondary">{row.level.replace(/_/g, " ")}</Badge>
+              </div>
+              <p className="mt-3 text-sm font-medium">{row.english}</p>
+              <p className="mt-1 text-sm text-muted-foreground">हिंदी: {row.hindi}</p>
+              {row.example_ko ? (
+                <div className="mt-3 rounded-lg bg-secondary/70 p-3">
+                  <p className="font-kr text-sm">{row.example_ko}</p>
+                  {row.example_en ? <p className="mt-1 text-xs text-muted-foreground">{row.example_en}</p> : null}
+                  {row.example_hi ? <p className="mt-1 text-xs text-muted-foreground">{row.example_hi}</p> : null}
+                </div>
+              ) : null}
+              <Button size="sm" variant="outline" className="mt-3 w-full" onClick={() => onExplain(row.hangul)}>
+                <Sparkles className="size-4" /> Explain with AI
+              </Button>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
