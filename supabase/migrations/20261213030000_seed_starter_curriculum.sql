@@ -35,10 +35,14 @@ drop policy if exists "curriculum vocab readable by signed-in users" on public.v
 drop policy if exists "curriculum grammar readable by signed-in users" on public.grammar_topics;
 drop policy if exists "Urinara public vocabulary curriculum" on public.vocabulary;
 drop policy if exists "Urinara public grammar curriculum" on public.grammar_topics;
-create policy "Urinara public vocabulary curriculum" on public.vocabulary
-  for select to anon, authenticated using (true);
-create policy "Urinara public grammar curriculum" on public.grammar_topics
-  for select to anon, authenticated using (true);
+create policy "Urinara public vocabulary curriculum anon" on public.vocabulary
+  for select to anon using (true);
+create policy "Urinara public vocabulary curriculum authenticated" on public.vocabulary
+  for select to authenticated using (true);
+create policy "Urinara public grammar curriculum anon" on public.grammar_topics
+  for select to anon using (true);
+create policy "Urinara public grammar curriculum authenticated" on public.grammar_topics
+  for select to authenticated using (true);
 
 -- Grammar starter patterns. Insert by slug so existing custom lessons are preserved.
 insert into public.grammar_topics
