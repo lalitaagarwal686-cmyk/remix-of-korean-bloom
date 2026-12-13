@@ -114,8 +114,9 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .select("*, scenarios(*), tutors(*)")
     .eq("id", sessionId)
     .eq("user_id", userId)
+    .is("ended_at", null)
     .maybeSingle();
-  if (!session) throw new Error("Conversation not found");
+  if (!session) throw new Error("Conversation not found or already ended");
 
   if (userText.trim()) {
     await db.from("conversation_messages").insert({
@@ -281,6 +282,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
     })
     .eq("id", sessionId)
     .eq("user_id", userId)
+    .is("ended_at", null)
     .select("turns")
     .maybeSingle();
   if (!session) throw new Error("Conversation not found");
