@@ -31,13 +31,14 @@ function Page() {
     const term = search.trim().toLocaleLowerCase();
     return (topics ?? []).filter((topic) => {
       const matchesLevel = level === "all" || topic.level === level;
+      // Empty/missing columns must never crash the page, so every field is null-safe.
       const matchesSearch = !term || [topic.pattern, topic.meaning, topic.explanation_en, topic.explanation_hi, topic.example_ko]
-        .some((value) => value.toLocaleLowerCase().includes(term));
+        .some((value) => (value ?? "").toLocaleLowerCase().includes(term));
       return matchesLevel && matchesSearch;
     });
   }, [topics, search, level]);
 
-  const levels = [...new Set((topics ?? []).map((topic) => topic.level))];
+  const levels = [...new Set((topics ?? []).map((topic) => topic.level).filter(Boolean))];
 
   return (
     <>
@@ -73,7 +74,7 @@ function Page() {
               <article key={topic.id} className="surface-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="font-kr text-2xl font-semibold">{topic.pattern}</h2>
-                  <Badge variant="secondary">{topic.level.replace(/_/g, " ")}</Badge>
+                  <Badge variant="secondary">{(topic.level ?? "").replace(/_/g, " ")}</Badge>
                 </div>
                 <p className="mt-2 font-medium">{topic.meaning}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{topic.explanation_en}</p>
