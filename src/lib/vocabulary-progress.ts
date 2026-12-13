@@ -1,7 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const progress = () => (supabase as any).from("vocabulary_progress");
+const progress = () => supabase.from("vocabulary_progress");
 
 const GAP_DAYS = [0, 0, 1, 2, 4, 8, 16];
 
