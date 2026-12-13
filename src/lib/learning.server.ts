@@ -261,15 +261,19 @@ export async function scoreAttempt(
 }
 
 export async function finishSession(db: Db, userId: string, sessionId: string, seconds: number) {
-  const { data: feedback } = await db
-    .from("pronunciation_feedback")
-    .select("overall")
+  const { data: attempts, error: attemptsError } = await db
+    .from("speaking_attempts")
+    .select("pronunciation_feedback(overall)")
     .eq("user_id", userId)
     .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(5);
-  const overall = feedback?.length
-    ? Math.round(feedback.reduce((sum, f) => sum + (f.overall ?? 0), 0) / feedback.length)
+  if (attemptsError) throw new Error("Could not load session speaking feedback");
+  const feedbackScores = (attempts ?? []).flatMap((attempt) =>
+    attempt.pronunciation_feedback.map((feedback) => feedback.overall ?? 0),
+  );
+  const overall = feedbackScores.length
+    ? Math.round(feedbackScores.reduce((sum, score) => sum + score, 0) / feedbackScores.length)
     : null;
 
   const { data: session } = await db
