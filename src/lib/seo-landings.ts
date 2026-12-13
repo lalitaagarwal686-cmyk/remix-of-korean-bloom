@@ -76,7 +76,7 @@ export const seoLandings: SeoLanding[] = [
       },
     ],
     ctaPrimary: { label: "View course levels", to: "/courses" },
-    ctaSecondary: { label: "Take the placement test", to: "/topik" },
+    ctaSecondary: { label: "Explore TOPIK guidance", to: "/topik" },
   },
   {
     slug: "/exam-prep",
@@ -260,10 +260,10 @@ export const seoLandings: SeoLanding[] = [
   },
   {
     slug: "/korean-courses-with-certificate",
-    metaTitle: "Online Korean Language Courses with Certificate | Urinara",
+    metaTitle: "Korean Learning Progress & Certificate Information | Urinara",
     metaDescription:
       "Explore Korean learning progress tools and course guides. Urinara does not currently issue recognized, accredited or official Korean language certificates.",
-    eyebrow: "Certificate courses",
+    eyebrow: "Learning records", 
     korean: "수료증",
     h1: "Korean learning courses and progress tracking",
     intro:
@@ -360,9 +360,9 @@ export const seoLandings: SeoLanding[] = [
       "No commute, no fixed timetable, no waiting for the next batch: live-quality Korean classes online, from your home, any hour that suits you.",
     bulletsHeading: "Better than the nearest classroom",
     bullets: [
-      { title: "Any hour, any day", text: "Classes are recorded lessons and AI conversation practice when the service is configured — available at 6 am or midnight." },
+      { title: "Any hour, any day", text: "Self-paced learning guides are available online; AI conversation depends on configured service availability and daily usage limits." },
       { title: "No batch waiting", text: "Offline institutes start new batches on their calendar; you start today." },
-      { title: "Speaking guaranteed", text: "Use optional AI conversation and speaking practice when available; speaking is not guaranteed in every lesson." },
+      { title: "Optional speaking practice", text: "Use optional AI conversation and speaking practice when available; speaking is not guaranteed in every lesson." },
       { title: "India-friendly pricing", text: "A free tier to start, and paid plans priced for Indian learners rather than imported syllabi." },
     ],
     sections: [
