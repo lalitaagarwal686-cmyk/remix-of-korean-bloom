@@ -9,17 +9,19 @@ type Db = SupabaseClient<Database>;
 const today = () => new Date().toISOString().slice(0, 10);
 
 export async function getEntitlementFor(db: Db, userId: string) {
-  const { data: sub } = await db
+  const { data: sub, error: subscriptionError } = await db
     .from("subscriptions")
     .select("plan, status, billing_period, current_period_end")
     .eq("user_id", userId)
     .maybeSingle();
-  const { data: usage } = await db
+  if (subscriptionError) throw new Error("Could not load subscription status");
+  const { data: usage, error: usageError } = await db
     .from("ai_usage")
     .select("conversations_started")
     .eq("user_id", userId)
     .eq("usage_date", today())
     .maybeSingle();
+  if (usageError) throw new Error("Could not load AI usage");
 
   const premium =
     sub?.plan === "premium" &&
@@ -61,9 +63,10 @@ export async function createSession(
   if (startLimitError) throw new Error("Could not verify tutor session request limit");
   if (!startAllowed) throw new Error("Too many tutor sessions. Please wait a minute.");
 
-  const { data: scenario } = input.scenarioId
+  const { data: scenario, error: scenarioError } = input.scenarioId
     ? await db.from("scenarios").select("*").eq("id", input.scenarioId).maybeSingle()
-    : { data: null };
+    : { data: null, error: null };
+  if (scenarioError) throw new Error("Could not load conversation scenario");
 
   const { data: session, error } = await db
     .from("conversation_sessions")
@@ -273,7 +276,7 @@ export async function scoreAttempt(
   if (attemptError) throw new Error("Could not save speaking attempt");
 
   if (attempt) {
-    await db.from("pronunciation_feedback").insert({
+    const { error: feedbackError } = await db.from("pronunciation_feedback").insert({
       attempt_id: attempt.id,
       user_id: userId,
       pronunciation: result.pronunciation,
@@ -288,16 +291,18 @@ export async function scoreAttempt(
       coaching_note: result.coachingNote,
       demo_mode: result.demoMode,
     });
+    if (feedbackError) throw new Error("Could not save speaking feedback");
   }
 
   for (const token of result.problemTokens.slice(0, 2)) {
-    await db.from("mistakes").insert({
+    const { error: mistakeError } = await db.from("mistakes").insert({
       user_id: userId,
       kind: "pronunciation",
       original: token.token,
       correction: input.targetText,
       explanation: token.tip,
     });
+    if (mistakeError) throw new Error("Could not save speaking correction");
   }
 
   await awardProgress(db, userId, { xp: 10, attempts: 1, minutes: 1 });
@@ -502,7 +507,7 @@ export async function beginCheckout(
   plan: "premium",
   billingPeriod: "monthly" | "yearly",
 ) {
-  await db.from("subscriptions").upsert(
+  const { error } = await db.from("subscriptions").upsert(
     {
       user_id: userId,
       plan,
@@ -512,6 +517,7 @@ export async function beginCheckout(
     },
     { onConflict: "user_id" },
   );
+  if (error) throw new Error("Could not record checkout request");
   // No payment provider is connected yet: we record the intent and surface a
   // clear "awaiting payment provider" state instead of faking a success.
   return {
@@ -523,41 +529,47 @@ export async function beginCheckout(
 }
 
 export async function cancelPlan(db: Db, userId: string) {
-  await db.from("subscriptions").update({ status: "cancelled" }).eq("user_id", userId);
+  const { error } = await db.from("subscriptions").update({ status: "cancelled" }).eq("user_id", userId);
+  if (error) throw new Error("Could not cancel subscription");
   return { status: "cancelled" as const };
 }
 
 export async function rebuildRecommendations(db: Db, userId: string) {
-  const { data: profile } = await db.from("profiles").select("level").eq("id", userId).maybeSingle();
-  const { data: done } = await db
+  const { data: profile, error: profileError } = await db.from("profiles").select("level").eq("id", userId).maybeSingle();
+  if (profileError) throw new Error("Could not load learner level");
+  const { data: done, error: doneError } = await db
     .from("user_progress")
     .select("lesson_id")
     .eq("user_id", userId)
     .eq("status", "completed");
+  if (doneError) throw new Error("Could not load completed lessons");
   const completed = new Set((done ?? []).map((d) => d.lesson_id));
 
-  const { data: lessons } = await db
+  const { data: lessons, error: lessonsError } = await db
     .from("lessons")
     .select("id, title, level, summary")
     .order("sort_order", { ascending: true })
     .limit(30);
+  if (lessonsError) throw new Error("Could not load recommended lessons");
   const next = (lessons ?? []).filter((l) => !completed.has(l.id)).slice(0, 3);
 
-  const { data: mistakes } = await db
+  const { data: mistakes, error: mistakesError } = await db
     .from("mistakes")
     .select("kind")
     .eq("user_id", userId)
     .eq("resolved", false)
     .limit(20);
+  if (mistakesError) throw new Error("Could not load learner weak areas");
   const weakest = (mistakes ?? []).reduce<Record<string, number>>((acc, m) => {
     acc[m.kind] = (acc[m.kind] ?? 0) + 1;
     return acc;
   }, {});
   const focus = Object.entries(weakest).sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  await db.from("recommendations").delete().eq("user_id", userId).eq("dismissed", false);
+  const { error: deleteError } = await db.from("recommendations").delete().eq("user_id", userId).eq("dismissed", false);
+  if (deleteError) throw new Error("Could not refresh learning recommendations");
   if (next.length) {
-    await db.from("recommendations").insert(
+    const { error: insertError } = await db.from("recommendations").insert(
       next.map((l) => ({
         user_id: userId,
         kind: "lesson",
@@ -568,6 +580,7 @@ export async function rebuildRecommendations(db: Db, userId: string) {
           : `Next step for your ${profile?.level ?? "beginner"} level.`,
       })),
     );
+    if (insertError) throw new Error("Could not save learning recommendations");
   }
   return { created: next.length, focus: focus ?? null };
 }
