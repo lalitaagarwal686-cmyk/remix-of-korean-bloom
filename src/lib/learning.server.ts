@@ -113,6 +113,7 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .from("conversation_sessions")
     .select("*, scenarios(*), tutors(*)")
     .eq("id", sessionId)
+    .eq("user_id", userId)
     .maybeSingle();
   if (!session) throw new Error("Conversation not found");
 
@@ -130,6 +131,7 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
     .from("conversation_messages")
     .select("role, content_ko")
     .eq("session_id", sessionId)
+    .eq("user_id", userId)
     .order("created_at", { ascending: true })
     .limit(20);
 
@@ -179,7 +181,8 @@ export async function respondToTurn(db: Db, userId: string, sessionId: string, u
   await db
     .from("conversation_sessions")
     .update({ turns: (session.turns ?? 0) + 1, demo_mode: turn.demoMode })
-    .eq("id", sessionId);
+    .eq("id", sessionId)
+    .eq("user_id", userId);
 
   return turn;
 }
@@ -265,6 +268,7 @@ export async function finishSession(db: Db, userId: string, sessionId: string, s
         : "Conversation completed.",
     })
     .eq("id", sessionId)
+    .eq("user_id", userId)
     .select("turns")
     .maybeSingle();
 
@@ -376,6 +380,7 @@ export async function applyReview(db: Db, userId: string, id: string, correct: b
     .from("user_vocabulary")
     .select("mastery, review_count, correct_count")
     .eq("id", id)
+    .eq("user_id", userId)
     .maybeSingle();
   if (!row) return { ok: false };
 
@@ -391,7 +396,8 @@ export async function applyReview(db: Db, userId: string, id: string, correct: b
       last_reviewed_at: new Date().toISOString(),
       due_at: new Date(Date.now() + days * 86400000).toISOString(),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("user_id", userId);
 
   await awardProgress(db, userId, { xp: correct ? 5 : 2, words: 1 });
   return { ok: true, mastery };
