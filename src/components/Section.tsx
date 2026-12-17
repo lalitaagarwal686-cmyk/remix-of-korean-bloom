@@ -31,11 +31,11 @@ export function SectionHeading({
           {eyebrow}
         </span>
       ) : null}
-      <h2 className="mt-4 text-3xl leading-tight font-semibold text-balance sm:text-4xl">
+      <h2 className="mt-4 text-2xl leading-tight font-semibold text-balance sm:text-3xl lg:text-4xl">
         {title}
       </h2>
       {description ? (
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">{description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
       ) : null}
     </Reveal>
   );
@@ -56,7 +56,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        "scroll-mt-24 py-16 sm:py-24",
+        "scroll-mt-20 py-12 sm:py-20 lg:py-24",
         tone === "muted" && "bg-secondary/50",
         className,
       )}
