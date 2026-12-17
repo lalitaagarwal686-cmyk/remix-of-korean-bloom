@@ -193,7 +193,30 @@ addEventListener('load',function(){(window.requestIdleCallback||function(f){setT
 // Fonts load without blocking the first paint (text shows in a fallback font, then swaps).
 const FONT_LOADER_SCRIPT = `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='${FONT_CSS_URL}';document.head.appendChild(l);})();`;
 
+const ROUTES_WITH_EXPLICIT_CANONICAL = new Set([
+  "/",
+  "/exam-prep",
+  "/certificates",
+  "/free-courses",
+  "/learn-korean-online",
+  "/free-korean-lessons",
+  "/korean-language-app",
+  "/korean-degree-online",
+  "/class-101-alternative",
+  "/learn-korean-language",
+  "/korean-classes-near-me",
+  "/korean-learning-website",
+  "/beginner-korean-lessons",
+  "/learn-korean-online-free",
+  "/interactive-korean-learning",
+  "/sitemap",
+  "/korean-courses-with-certificate",
+  "/king-sejong-institute-alternative",
+]);
+
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const needsCanonical = !ROUTES_WITH_EXPLICIT_CANONICAL.has(pathname);
   return (
     <html lang="en">
       <head>
@@ -211,6 +234,12 @@ function RootShell({ children }: { children: ReactNode }) {
             alt=""
           />
         </noscript>
+        {needsCanonical && (
+          <link
+            rel="canonical"
+            href={`https://urinara.in${pathname === "/" ? "/" : pathname}`} 
+          />
+        )}
         <HeadContent />
       </head>
       <body>
