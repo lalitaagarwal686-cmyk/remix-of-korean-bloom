@@ -368,3 +368,58 @@
     scroll-behavior: auto;
   }
 }
+
+/* Responsive performance and comfort refinements */
+@media (max-width: 767px) {
+  /* Keep content visible immediately on touch devices; avoid scroll-triggered
+     entrance effects that can make sections appear blank while scrolling. */
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* Reduce expensive blur and hover effects on phones and tablets. */
+  .glass {
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+  }
+
+  .hover-lift,
+  .hover-lift:hover {
+    transform: none;
+    box-shadow: var(--shadow-soft);
+    transition: none;
+  }
+
+  /* Prevent mobile browser zoom when a learner focuses a form field. */
+  :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* Touchscreens do not have a true hover state. */
+@media (hover: none) {
+  .hover-lift:hover {
+    transform: none;
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+/* Keep embedded learning media and long code/examples inside their layout. */
+:where(iframe, video, canvas, pre) {
+  max-width: 100%;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+/* Give wide desktop layouts a little more breathing room without
+   changing the established content maximum width. */
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: clamp(2rem, 3.5vw, 3rem);
+  }
+}
+
