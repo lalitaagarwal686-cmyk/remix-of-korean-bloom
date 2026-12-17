@@ -9,11 +9,12 @@ import { learnerQueries } from "@/lib/queries";
 import { updateLearnerSettings } from "@/lib/learning.functions";
 
 export const Route = createFileRoute("/profile")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Profile & Study Settings | Urinara Academy Korean" },
       { name: "description", content: "Manage your Urinara Korean study preferences and daily learning goal." },
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: ProfilePage,
