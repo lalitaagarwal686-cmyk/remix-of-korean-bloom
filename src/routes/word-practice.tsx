@@ -28,7 +28,12 @@ export const Route = createFileRoute("/word-practice")({
     level: typeof s["level"] === "string" && s["level"] ? s["level"] : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Korean Word Practice — Flashcards, Quiz & Speaking | Urinara Academy" }],
+    meta: [
+      { title: "Korean Word Practice — Flashcards, Quiz & Speaking | Urinara Academy" },
+      { name: "description", content: "Practise Korean vocabulary with level-based flashcards, quizzes, listening and speaking exercises. Search by word type and study level." },
+      { property: "og:title", content: "Korean Word Practice — Flashcards, Quiz & Speaking | Urinara Academy" },
+      { property: "og:description", content: "Level-based Korean vocabulary practice with flashcards, quizzes, listening and speaking exercises." },
+    ],
   }),
   component: WordPractice,
 });
