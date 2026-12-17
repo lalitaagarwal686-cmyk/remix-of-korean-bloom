@@ -48,6 +48,24 @@ export const Route = createFileRoute("/")({
         content: "FcxCBi77bhPZ-wtP2A67VnCBpkojY-bchX4w42SC5ZY",
       },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": "https://urinara.in/#faq",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.a,
+            },
+          })),
+        }),
+      },
+    ],
   }),
   component: Home,
 });
