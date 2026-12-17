@@ -14,6 +14,7 @@ function Page() {
   return (
     <>
       <PageHeader title="Leaderboard" korean="순위" description="Learners ranked by experience points." />
+      <h2 className="mb-3 font-display text-lg font-semibold">Learner rankings</h2>
       <section className="surface-card p-4">
         {isLoading ? <p className="text-sm text-muted-foreground">Loading leaderboard…</p> : null}
         {error ? <p role="alert" className="text-sm text-destructive">Leaderboard could not be loaded.</p> : null}
