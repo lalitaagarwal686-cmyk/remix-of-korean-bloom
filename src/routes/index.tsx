@@ -38,6 +38,7 @@ export const Route = createFileRoute("/")({
           "Learn Korean the structured way: Hangul foundations, grammar, speaking drills, AI practice and TOPIK preparation designed for Indian learners.",
       },
       { property: "og:title", content: "Urinara Academy — Learn Korean from Hangul to TOPIK II" },
+      { property: "og:url", content: "https://urinara.in/" },
       {
         property: "og:description",
         content:
@@ -48,6 +49,7 @@ export const Route = createFileRoute("/")({
         content: "FcxCBi77bhPZ-wtP2A67VnCBpkojY-bchX4w42SC5ZY",
       },
     ],
+    links: [{ rel: "canonical", href: "https://urinara.in/" }],
     scripts: [
       {
         type: "application/ld+json",
