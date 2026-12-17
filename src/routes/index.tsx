@@ -93,28 +93,28 @@ function Home() {
 function Hero() {
   return (
     <section className="relative overflow-hidden hero-gradient">
-      <div className="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:items-center lg:py-28">
+      <div className="container-page grid gap-8 py-10 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:items-center lg:py-24">
         <Reveal>
           <Badge variant="secondary" className="rounded-full px-3 py-1">
             <span className="font-kr">한국어</span> · Built for Indian learners
           </Badge>
-          <h1 className="mt-5 text-4xl leading-[1.08] font-semibold text-balance sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 text-3xl leading-[1.12] font-semibold text-balance sm:text-4xl lg:text-5xl xl:text-6xl">
             Learn Korean online. <span className="text-gradient">Start with Hangul</span> and build speaking confidence.
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-base lg:text-lg">
             A calm, structured path from your first letter to TOPIK II — with English and Hindi
             explanations, flexible study sessions and pronunciation feedback.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="min-h-12">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="min-h-12 w-full sm:w-auto">
               <Link to="/learn">
                 Start Learning <ArrowRight className="size-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="min-h-12">
+            <Button asChild size="lg" variant="outline" className="min-h-12 w-full sm:w-auto">
               <Link to="/topik">Explore TOPIK guidance</Link>
             </Button>
-            <Button asChild size="lg" variant="ghost" className="min-h-12">
+            <Button asChild size="lg" variant="ghost" className="min-h-12 w-full sm:w-auto">
               <Link to="/courses">Explore Courses</Link>
             </Button>
           </div>
