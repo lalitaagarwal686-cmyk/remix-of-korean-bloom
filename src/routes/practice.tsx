@@ -15,7 +15,7 @@ export const Route = createFileRoute("/practice")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Korean Practice Hub — Flashcards, Quizzes & Speaking | Urinara Academy" },
+      { title: "Korean Practice: Quizzes & Speaking | Urinara" },
       {
         name: "description",
         content:
