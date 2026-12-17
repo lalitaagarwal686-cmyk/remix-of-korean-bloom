@@ -117,9 +117,7 @@ function Hero() {
             <Button asChild size="lg" variant="ghost" className="min-h-12 w-full sm:w-auto">
               <Link to="/courses">Explore Courses</Link>
             </Button>
-            <Button asChild size="lg" variant="ghost" className="min-h-12 w-full sm:w-auto">
-              <Link to="/korean-learning-resources">Free Korean resources</Link>
-            </Button>
+
           </div>
         </Reveal>
 
