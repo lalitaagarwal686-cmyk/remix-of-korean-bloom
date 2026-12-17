@@ -194,7 +194,6 @@ addEventListener('load',function(){(window.requestIdleCallback||function(f){setT
 const FONT_LOADER_SCRIPT = `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='${FONT_CSS_URL}';document.head.appendChild(l);})();`;
 
 const ROUTES_WITH_EXPLICIT_CANONICAL = new Set([
-  "/",
   "/exam-prep",
   "/certificates",
   "/free-courses",
