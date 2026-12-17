@@ -22,7 +22,7 @@ function Page() {
       {profile ? (
         <section className="surface-card max-w-2xl p-6">
           <div className="flex items-center gap-4">
-            {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-16 rounded-full object-cover" /> : <div className="grid size-16 place-items-center rounded-full bg-secondary text-2xl font-semibold">{profile.display_name.slice(0, 1).toUpperCase()}</div>}
+            {profile.avatar_url ? <img src={profile.avatar_url} alt={`${profile.display_name} profile photo`} className="size-16 rounded-full object-cover" /> : <div className="grid size-16 place-items-center rounded-full bg-secondary text-2xl font-semibold">{profile.display_name.slice(0, 1).toUpperCase()}</div>}
             <div><h2 className="text-xl font-semibold">{profile.display_name}</h2><p className="text-sm text-muted-foreground">{user?.email}</p></div>
           </div>
           <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
