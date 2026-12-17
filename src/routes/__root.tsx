@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "EducationalOrganization",
+          "@type": "Organization",
           "@id": "https://urinara.in/#organization",
           name: "Urinara Academy",
           url: "https://urinara.in/",
