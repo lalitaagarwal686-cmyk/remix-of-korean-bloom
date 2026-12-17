@@ -31,13 +31,13 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Urinara Academy — Learn Korean from Hangul to TOPIK II" },
+      { title: "Learn Korean Online | Hangul, TOPIK & Speaking | Urinara" },
       {
         name: "description",
         content:
-          "Learn Korean the structured way: Hangul foundations, grammar, speaking drills, AI practice and TOPIK preparation designed for Indian learners.",
+          "Learn Korean online with structured Hangul lessons, Korean vocabulary, grammar, speaking practice and TOPIK I & II preparation for Indian learners.",
       },
-      { property: "og:title", content: "Urinara Academy — Learn Korean from Hangul to TOPIK II" },
+      { property: "og:title", content: "Learn Korean Online | Hangul, TOPIK & Speaking | Urinara" },
       { property: "og:url", content: "https://urinara.in/" },
       {
         property: "og:description",
@@ -49,7 +49,6 @@ export const Route = createFileRoute("/")({
         content: "FcxCBi77bhPZ-wtP2A67VnCBpkojY-bchX4w42SC5ZY",
       },
     ],
-    links: [{ rel: "canonical", href: "https://urinara.in/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -100,7 +99,7 @@ function Hero() {
             <span className="font-kr">한국어</span> · Built for Indian learners
           </Badge>
           <h1 className="mt-5 text-4xl leading-[1.08] font-semibold text-balance sm:text-5xl lg:text-6xl">
-            Start with Hangul. <span className="text-gradient">Build confidence</span> speaking Korean.
+            Learn Korean online. <span className="text-gradient">Start with Hangul</span> and build speaking confidence.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             A calm, structured path from your first letter to TOPIK II — with English and Hindi
