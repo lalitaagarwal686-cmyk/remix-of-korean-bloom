@@ -102,6 +102,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "EducationalOrganization",
+          "@id": "https://urinara.in/#organization",
+          name: "Urinara Academy",
+          url: "https://urinara.in/",
+          description:
+            "A Korean language learning platform offering Hangul, vocabulary, grammar, speaking practice and TOPIK preparation for learners, including Indian learners.",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "@id": "https://urinara.in/#person",
+          name: "Sheetal Agarwal",
+          url: "https://urinara.in/",
+          worksFor: { "@id": "https://urinara.in/#organization" },
+        }),
+      },
+    ],
     links: [
       {
         rel: "stylesheet",
